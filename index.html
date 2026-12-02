@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing on Mars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a guided lesson, clear and confident
+   IDEA a mission landing briefing: the map with the ellipse on it is the thing NASA shows
+   PICTURE a live landing map of a stylized Jezero Crater where sampled landings fall and the 3σ ellipse forms
+   COLOUR dusty Mars sand ground, deep oxide ink, rust accent, cool blue for the guided series
+   TYPE Barlow Condensed display, Barlow text, JetBrains Mono for code
+   LAYOUT title across the top, map full width beneath; each lesson section is text beside its interactive figure, stacking on phones */
+:root{color-scheme:dark;
+--bg:#060814;--panel:#10142a;--ink:#e9ecff;--mute:#9ba4cc;
+--line:#262d52;--rust:#ff7a3d;--blue:#5cc8ff;--alarm:#ff5a6a;--glow:rgb(92 200 255/.35);
+--ground:#9a4f2c;--floor:#7d3d22;--rim:#d98a5c;--delta:#b8653c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(32px,4vw,44px);margin-bottom:14px}
+h3{font-size:24px;margin:22px 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--rust)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:18px}
+.lede{font-size:19px;color:var(--mute);max-width:62ch;margin-top:14px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--mute);font-weight:500;padding:8px 12px;border-radius:999px;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--panel);color:var(--ink)}
+.hero{position:relative;height:clamp(340px,52vw,560px);background:var(--ground)}
+.hero canvas,.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chip{position:absolute;background:color-mix(in srgb,var(--panel) 88%,transparent);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.35;box-shadow:0 1px 0 var(--line)}
+.chip b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:26px;font-weight:600;display:block}
+.hero .chip.tl{left:max(5vw,16px);top:16px}
+.hero .chip.br{right:max(5vw,16px);bottom:16px}
+section{border-top:1px solid var(--line)}
+section:nth-of-type(even){background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+.two.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){.two,.two.even{grid-template-columns:minmax(0,1fr)}}
+.lab{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+section:nth-of-type(odd) .lab{background:var(--panel)}
+.map{position:relative;height:clamp(300px,36vw,440px);border-radius:10px;overflow:hidden;background:var(--ground)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:220px}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--rust);border-color:var(--rust);color:#fff}
+button:hover{border-color:var(--rust)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+label.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;margin:8px 0}
+label.sl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--rust);height:28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-top:12px}
+.stat{border-top:2px solid var(--line);padding-top:6px;font-size:14px;color:var(--mute);line-height:1.3}
+.stat b{display:block;font:600 22px "Barlow Condensed",Barlow,sans-serif;color:var(--ink);white-space:nowrap}
+.stat.u b{color:var(--rust)}.stat.g b{color:var(--blue)}
+.eq{font:15px/1.7 "JetBrains Mono",monospace;background:var(--bg);border-left:3px solid var(--rust);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0 16px;overflow-x:auto;white-space:pre}
+section:nth-of-type(odd) .eq{background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:14px;color:var(--mute)}
+.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.try{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;background:var(--bg)}
+section:nth-of-type(odd) .try{background:var(--panel)}
+.try b{color:var(--rust)}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.q .fb{display:none;font-size:16px}.q.done .fb{display:block}
+.q button.right{background:var(--blue);border-color:var(--blue);color:#fff}
+.q button.wrong{border-color:var(--alarm);color:var(--alarm)}
+pre{font:14px/1.55 "JetBrains Mono",monospace;background:#1c120d;color:#f3e4d7;padding:16px;border-radius:12px;overflow-x:auto;margin:0}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+ol.recipe{padding-left:22px;margin:0 0 14px}ol.recipe li{margin:6px 0}
+footer{border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;width:0;background:var(--rust)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;text-align:left;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px}.stack td::before{content:attr(data-l);color:var(--mute)}body{font-size:16px}.hero .chip.br{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+/* ---------- guided lesson ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.start{margin-top:18px}
+.brief{border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:12px;padding:14px 16px;margin:16px 0;background:var(--bg)}
+section:nth-of-type(odd) .brief{background:var(--panel)}
+.brief.done{border-left-color:var(--blue)}
+.bh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.bh span{font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--rust)}
+.brief.done .bh span{color:var(--blue)}
+.bh b{font:600 22px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.bh em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pred p{margin:0 0 6px}
+.pred .opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.pred button.right{background:var(--blue);border-color:var(--blue);color:#fff}
+.pred button.wrong{border-color:var(--alarm);color:var(--alarm)}
+.pred button:disabled{cursor:default;opacity:1}
+.pred button:disabled:not(.right):not(.wrong){opacity:.45}
+.pfb{font-size:15px;color:var(--mute);outline:none}
+ul.obj{list-style:none;padding:0;margin:10px 0 0}
+ul.obj li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:16px;line-height:1.4}
+ul.obj li i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:1px;display:grid;place-items:center;font:700 12px/1 Barlow,sans-serif;font-style:normal;color:#fff;transition:background .3s,border-color .3s,transform .3s}
+ul.obj li.done i{background:var(--blue);border-color:var(--blue);transform:scale(1.12)}
+ul.obj li.done i::after{content:"✓"}
+ul.obj li.done span{color:var(--mute)}
+ul.obj li.chal span::before{content:"★ ";color:var(--rust)}
+.lock{font-size:14px;color:var(--mute);margin:6px 0 0}
+.debrief{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.brief.done .debrief{display:block}
+.debrief p{margin:0 0 8px}
+#hud{position:fixed;right:16px;bottom:16px;z-index:20;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.2);font-size:15px}
+.hh{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hh .dot{width:8px;height:8px;border-radius:50%;background:var(--rust);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.hh button{margin-left:auto;min-height:36px;padding:4px 12px;font-size:14px}
+#hudMini{display:none;color:var(--ink)}#hud.min #hudMini{display:inline}
+.hb{padding:0 14px 14px}#hud.min .hb{display:none}
+.rk{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rk b{font:600 22px "Barlow Condensed",Barlow,sans-serif}
+.rk span{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#hudNext{display:block;width:100%;text-align:left;margin:10px 0 8px;font-weight:500;min-height:0;padding:8px 10px;font-size:15px;line-height:1.35}
+#hudNext small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.snd{margin:6px 0;flex-wrap:nowrap}
+.snd button{flex:1;min-height:40px;padding:6px 8px;font-size:15px}
+.snd button[aria-pressed=true]{border-color:var(--rust);color:var(--rust)}
+label.vol{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+label.vol input{flex:1;height:24px;accent-color:var(--rust)}
+.hfoot{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.linkbtn{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--mute);text-decoration:underline;cursor:pointer}
+#radio{position:fixed;left:16px;bottom:16px;z-index:21;display:grid;gap:8px;width:min(380px,calc(100vw - 32px));pointer-events:none}
+.msg{pointer-events:auto;background:#1c120d;color:#f3e4d7;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgb(0 0 0/.3);border-left:3px solid #f2733a;animation:msgIn .35s ease-out}
+.msg small{display:block;font:500 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#f2733a;margin-bottom:2px}
+.msg.out{opacity:0;transform:translateY(8px);transition:.4s}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px)}}
+#done{position:fixed;inset:0;z-index:30;background:rgb(10 5 3/.6);display:grid;place-items:center;padding:16px}
+#done[hidden]{display:none}
+#done .card{background:var(--panel);border-radius:16px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgb(0 0 0/.4)}
+#done .card p{margin-inline:auto}
+#done .big{font:600 52px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--rust);margin:12px 0 4px}
+#done .row{justify-content:center}
+.dust{position:fixed;top:-12px;width:9px;height:9px;border-radius:50%;z-index:31;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+@media(max-width:700px){#hud{left:8px;right:8px;bottom:8px;width:auto}#radio{left:8px;bottom:auto;top:64px}body{padding-bottom:70px}}
+@media(prefers-reduced-motion:reduce){.msg,.hh .dot{animation:none}ul.obj li i{transition:none}}
+/* ---------- space theme ---------- */
+html{background:radial-gradient(ellipse 80% 60% at 85% 0%,#1a1440 0%,transparent 60%),radial-gradient(ellipse 70% 50% at 0% 100%,#2a0f2a 0%,transparent 60%),var(--bg);background-attachment:fixed}
+body{background:transparent}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2{font-family:Orbitron,"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+h1{font-size:clamp(30px,4.6vw,54px);line-height:1.08;background:linear-gradient(90deg,#fff 0%,#ffd2b8 45%,var(--rust) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;max-width:15ch}
+h2{font-size:clamp(22px,2.8vw,32px);font-weight:600;color:#fff;text-shadow:0 0 18px var(--glow)}
+.eyebrow{font:500 13px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:0 0 12px}
+header.band{position:relative;overflow:hidden;padding-top:clamp(36px,6vw,80px)}
+header .wrap{position:relative}
+.planet{position:absolute;right:max(0px,4vw);top:50%;translate:0 -50%;width:clamp(120px,22vw,250px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 32% 30%,#ffb889 0%,#e0703d 28%,#a63f1d 58%,#4a160a 85%,#1e0703 100%);
+ box-shadow:0 0 60px rgb(255 122 61/.45),inset -26px -18px 50px rgb(0 0 0/.65)}
+.planet::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 30% 8% at 55% 38%,rgb(90 30 12/.5),transparent),radial-gradient(ellipse 22% 6% at 40% 62%,rgb(90 30 12/.45),transparent),radial-gradient(circle at 70% 70%,rgb(60 20 8/.35) 0 6%,transparent 7%)}
+.orbit{position:absolute;inset:-22%;border:1px dashed rgb(92 200 255/.45);border-radius:50%;rotate:-18deg;scale:1 .38;animation:spin 14s linear infinite}
+.orbit b{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--blue)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.planet{opacity:.35;right:-40px}}
+header .lede,header .row{position:relative;z-index:1}
+nav{background:rgb(6 8 20/.72);border-bottom:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{background:rgb(92 200 255/.12);color:#fff}
+section{border-top:1px solid var(--line)}
+section:nth-of-type(even){background:rgb(16 20 42/.55)}
+.lab{position:relative;background:rgb(10 13 30/.78)!important;border:1px solid rgb(92 200 255/.22);box-shadow:0 0 0 1px rgb(0 0 0/.4),0 0 30px rgb(92 200 255/.06) inset}
+.lab::before,.lab::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--blue);opacity:.7;pointer-events:none}
+.lab::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.lab::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.brief{background:rgb(10 13 30/.7)!important;border-color:rgb(92 200 255/.18);border-left-color:var(--rust)}
+.brief.done{border-left-color:var(--blue);box-shadow:0 0 24px rgb(92 200 255/.08)}
+.eq{background:rgb(10 13 30/.8)!important;border-left-color:var(--blue);color:#d8f1ff}
+button{background:rgb(20 25 52/.9);border-color:rgb(92 200 255/.3);color:var(--ink);transition:box-shadow .2s,border-color .2s}
+button:hover{border-color:var(--blue);box-shadow:0 0 14px var(--glow)}
+button.go{background:linear-gradient(180deg,#ff8f55,#e8551b);border-color:#ff8f55;color:#fff;box-shadow:0 0 18px rgb(255 122 61/.35)}
+button.go:hover{box-shadow:0 0 26px rgb(255 122 61/.6);border-color:#ffb08a}
+.chip{background:rgb(6 8 20/.75);border:1px solid rgb(92 200 255/.25);box-shadow:none;backdrop-filter:blur(4px)}
+.hero{border-block:1px solid rgb(92 200 255/.2)}
+pre{background:#070a18;border:1px solid rgb(92 200 255/.2);color:#cfe9ff}
+#hud{background:rgb(10 13 30/.88);backdrop-filter:blur(8px);border-color:rgb(92 200 255/.35);box-shadow:0 0 30px rgb(92 200 255/.15),0 10px 30px rgb(0 0 0/.5)}
+.hh{color:var(--blue)}.hh .dot{background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.prog{background:rgb(92 200 255/.12)}.prog i{background:linear-gradient(90deg,var(--blue),var(--rust));box-shadow:0 0 10px var(--glow)}
+.msg{background:rgb(8 11 26/.95);border:1px solid rgb(92 200 255/.3);border-left:3px solid var(--blue);color:#e9ecff}
+.msg small{color:var(--blue)}
+#done{background:rgb(2 3 10/.75);backdrop-filter:blur(3px)}
+#done .card{background:radial-gradient(circle at 50% 0%,#1d1f4a,#0b0e22 70%);border:1px solid rgb(92 200 255/.35);box-shadow:0 0 60px rgb(92 200 255/.2)}
+#done .big{font-family:Orbitron,sans-serif;font-size:clamp(28px,6vw,40px);text-shadow:0 0 20px rgb(255 122 61/.5)}
+footer{background:rgb(4 5 14/.6)}
+@media(prefers-reduced-motion:reduce){.orbit{animation:none}}
+/* ---------- big picture wrap-up ---------- */
+ol.chain{list-style:none;counter-reset:st;padding:0;margin:22px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+ol.chain li{counter-increment:st;position:relative;background:rgb(10 13 30/.78);border:1px solid rgb(92 200 255/.22);border-radius:14px;padding:14px 16px 10px 58px}
+ol.chain li::before{content:counter(st);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 Orbitron,sans-serif;color:#fff;background:linear-gradient(180deg,#ff8f55,#e8551b);box-shadow:0 0 12px rgb(255 122 61/.45)}
+ol.chain li a{color:#fff;text-decoration:none;font-size:18px;line-height:1.3}
+ol.chain li a:hover,ol.chain li a:focus-visible{color:var(--blue)}
+ol.chain .eq{margin:8px 0;font-size:14px}
+ol.chain p{font-size:15.5px;color:var(--mute);margin:0 0 4px}
+#together .eq.big{font-size:clamp(14px,1.6vw,18px);text-align:center;border-left:0;border:1px solid rgb(255 122 61/.45);border-radius:12px;box-shadow:0 0 24px rgb(255 122 61/.15);color:#fff;padding:14px}
+#together>.wrap>p{max-width:80ch}
+/* ---------- mission complete pop-up + spaceship ---------- */
+#congrats{position:fixed;inset:0;z-index:35;display:grid;place-items:center;pointer-events:none;padding:16px}
+#congrats[hidden]{display:none}
+.cg{pointer-events:auto;position:relative;text-align:center;padding:22px 30px 20px;border-radius:18px;max-width:420px;width:100%;background:radial-gradient(circle at 50% 0%,#23265a,#0b0e22 75%);border:1px solid rgb(92 200 255/.45);box-shadow:0 0 50px rgb(92 200 255/.25),0 20px 50px rgb(0 0 0/.5)}
+#congrats.show .cg{animation:cgIn .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cgIn{from{opacity:0;transform:scale(.6) translateY(24px)}}
+.cg .badge{width:68px;height:68px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;font:700 32px/1 Barlow,sans-serif;color:#fff;background:radial-gradient(circle,rgb(92 200 255/.55),rgb(92 200 255/.08) 65%,transparent 70%);text-shadow:0 0 14px var(--blue)}
+#congrats.show .badge{animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(92 200 255/.6)}100%{box-shadow:0 0 0 28px rgb(92 200 255/0)}}
+.cg-k{font:500 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.cg h3{font:800 clamp(22px,5vw,32px)/1.1 Orbitron,sans-serif;text-transform:uppercase;margin:6px 0 4px;background:linear-gradient(90deg,#fff,#ffd2b8,var(--rust));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cg p{margin:4px auto}
+.cg .cg-t{font-size:18px;font-weight:600}
+.cg .cg-r{color:var(--mute);font-size:15px}
+.cg .row{justify-content:center;margin:12px 0 0}
+.cg-x{position:absolute;top:8px;right:8px;min-height:36px;width:36px;padding:0;font-size:18px;line-height:1}
+.ship{position:fixed;left:0;top:0;z-index:40;width:170px;pointer-events:none;filter:drop-shadow(0 0 12px rgb(92 200 255/.55));will-change:transform}
+.ship svg{display:block;width:100%;height:auto;overflow:visible}
+.ship .flame{transform-box:fill-box;transform-origin:100% 50%;animation:flick .07s infinite alternate}
+@keyframes flick{to{transform:scaleX(1.4) scaleY(.8)}}
+.spark{position:fixed;z-index:39;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#ffe2a8;box-shadow:0 0 10px 3px #ff7a3d;pointer-events:none;animation:spark .9s ease-out forwards}
+.spark.b{background:#d6f3ff;box-shadow:0 0 10px 3px var(--blue)}
+@keyframes spark{to{opacity:0;transform:scale(.15) translate(-30px,10px)}}
+@media(prefers-reduced-motion:reduce){#congrats.show .cg,#congrats.show .badge,.ship .flame{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="band"><div class="wrap">
+<div class="planet" aria-hidden="true"><span class="orbit"><b></b></span></div>
+<p class="eyebrow">EngPhys 2NM4 · Entry, descent &amp; landing</p>
+<h1>Landing on Mars with Monte Carlo</h1>
+<p class="lede">NASA can't predict exactly where a rover will land, so it simulates the landing thousands of times with slightly different conditions. In this lesson you play the trajectory engineer. Each of the nine missions asks you to guess what will happen before you try it on a live figure. Plan on 15 to 20 minutes.</p>
+<div class="row start"><button class="go" id="startBtn">Start the mission ▶</button><span class="note">Music starts too. You can switch it off in the Mission Control panel.</span></div>
+</div></header>
+<nav aria-label="Sections"><div class="scroll">
+<a href="#problem">1 The problem</a><a href="#sampling">2 Sampling</a><a href="#one">3 One landing</a><a href="#many">4 Many landings</a><a href="#converge">5 Convergence</a><a href="#lhs">6 Latin hypercube</a><a href="#guided">7 Onboard guidance</a><a href="#lies">8 Pitfalls</a><a href="#together">Big picture</a><a href="#yours">9 Your turn</a>
+</div></nav>
+<div class="hero" aria-label="Map of simulated landings in a stylized Jezero Crater">
+<canvas id="heroMap"></canvas>
+<div class="chip tl"><b id="heroN">0 landings</b>each dot is one simulated entry</div>
+<div class="chip br"><b id="heroE">3σ ellipse</b>where 98.9% of landings fall</div>
+</div>
+
+<section id="problem" class="band"><div class="wrap two">
+<div>
+<h2>The problem</h2>
+<p>A capsule hits Mars's atmosphere at 5.8 km/s. Where it lands depends on eight inputs, and we only know each one as a best guess with some spread around it. Because the physics is nonlinear, finding the landing distribution means solving an eight dimensional integral.</p>
+<div class="eq">E[landing] = ∫ f(x₁, …, x₈) p(x₁, …, x₈) dx</div>
+<p><strong>Monte Carlo gets around the integral.</strong> You pick random inputs, simulate the landing, and do it again many times. The average of all those results approximates the integral.</p>
+<div class="brief" data-m="problem"></div>
+</div>
+<div class="scroll lab"><table class="stack">
+<thead><tr><th>Input</th><th>Mean</th><th>Spread (1σ)</th></tr></thead>
+<tbody id="inTable"></tbody></table></div>
+</div></section>
+
+<section id="sampling" class="band"><div class="wrap two">
+<div>
+<h2>Step 1: random numbers into inputs</h2>
+<p>Computers give <strong>uniform</strong> random numbers between 0 and 1, but our inputs are <strong>Gaussian</strong>. In general, X = F⁻¹(U) converts one into the other. For Gaussians there's a quicker method called <strong>Box–Muller</strong>.</p>
+<div class="eq">Z = √(−2 ln U₁) · cos(2π U₂)
+input = μ + σ Z</div>
+<div class="brief" data-m="sampling"></div>
+</div>
+<div class="lab">
+<div class="row"><button class="go" data-draw="10">Draw 10</button><button data-draw="1000">Draw 1000</button><button data-draw="0">Clear</button></div>
+<div class="fig short" id="histU"></div>
+<div class="fig short" id="histZ"></div>
+</div>
+</div></section>
+
+<section id="one" class="band"><div class="wrap two">
+<div>
+<h2>Step 2: fly one landing</h2>
+<p>Each sample is one trajectory. We treat the capsule as a point mass slowing down in an exponential atmosphere.</p>
+<div class="eq">D = ρ₀ k e^(−h/H) v² / (2β)
+dv/dt = −D − g sin γ
+dγ/dt = −(g/v − v/r) cos γ
+dh/dt = v sin γ
+dx/dt = v cos γ · R/r</div>
+<p><strong>RK4</strong> steps it forward one second at a time. Once the speed drops to 450 m/s the parachute opens, and the wind drifts the capsule the rest of the way to the ground.</p>
+<div class="brief" data-m="one"></div>
+</div>
+<div class="lab">
+<div id="oneSliders"></div>
+<div class="row"><button class="go" id="oneLaunch">Launch</button><button id="oneRand">Random inputs</button><button id="oneNom">Reset</button></div>
+<div class="fig" id="trajFig"></div>
+<div class="stats" id="oneStats"></div>
+</div>
+</div></section>
+
+<section id="many" class="band"><div class="wrap two">
+<div>
+<h2>Step 3: fly thousands</h2>
+<p>Each dot is one place the capsule could land. Take the <strong>covariance matrix</strong> C of the dots and you have the ellipse. Its eigenvectors give the directions, and each semi axis is 3√λ. About 98.9% of landings fall inside this 3σ ellipse, so it has to fit on safe ground.</p>
+<div class="brief" data-m="many"></div>
+</div>
+<div class="lab">
+<div class="map"><canvas id="manyMap"></canvas></div>
+<div class="row"><button class="go" data-add="10">+10</button><button data-add="100">+100</button><button data-add="1000">+1000</button><button id="manyReset">Reset</button></div>
+<div class="stats" id="manyStats"></div>
+<p class="note eq" id="covOut" style="white-space:pre;margin-top:12px"></p>
+</div>
+</div></section>
+
+<section id="converge" class="band"><div class="wrap">
+<div class="two even">
+<div>
+<h2>Step 4: how many is enough?</h2>
+<p>By the central limit theorem, the error in the average shrinks as</p>
+<div class="eq">standard error = σ / √N</div>
+</div>
+<div>
+<p style="margin-top:6px">Why not use a grid? With 10 points per input, eight inputs would need 10⁸ runs. Monte Carlo's error doesn't depend on how many inputs there are, which is why it's the tool used here.</p>
+<div class="brief" data-m="converge"></div>
+</div>
+</div>
+<div class="lab" style="margin-top:20px">
+<div class="row"><button class="go" id="convRun">Run 6 experiments</button><span class="note" id="convNote">2000 landings each</span></div>
+<div class="prog"><i id="convProg"></i></div>
+<div class="two even" style="margin-top:10px"><div class="fig" id="funnel"></div><div class="fig" id="loglog"></div></div>
+</div>
+</div></section>
+
+<section id="lhs" class="band"><div class="wrap two">
+<div>
+<h2>Step 5: Latin hypercube</h2>
+<p>Random samples clump together by chance. <strong>Latin hypercube sampling</strong> avoids that by cutting each input into N equally likely slices and putting one sample in each. The inverse CDF Φ⁻¹ maps each slice back onto the bell curve.</p>
+<div class="eq">uᵢ = (πᵢ + rand) / N     πᵢ shuffled slice number
+input = μ + σ Φ⁻¹(uᵢ)</div>
+<div class="brief" data-m="lhs"></div>
+</div>
+<div class="lab">
+<div class="row"><button id="lhsNew">New samples</button></div>
+<div class="two even" style="gap:10px"><div class="fig short" id="sqR"></div><div class="fig short" id="sqL"></div></div>
+<div class="row" style="margin-top:14px"><button class="go" id="lhsRun">Race them</button></div>
+<div class="prog"><i id="lhsProg"></i></div>
+<div class="fig short" id="strip"></div>
+<div class="stats" id="lhsStats"></div>
+</div>
+</div></section>
+
+<section id="guided" class="band"><div class="wrap two">
+<div>
+<h2>Step 6: can the lander do this itself?</h2>
+<p>Not really. Monte Carlo runs on the ground, years before launch. What the lander does have is <strong>guidance</strong>, which compares the lander with a stored reference path and tilts its lift to correct.</p>
+<div class="eq">cos σ = cos σ_ref − K₁ Δx − K₂ Δḣ</div>
+<p>Engineers tune those gains with Monte Carlo before the mission flies.</p>
+<div class="brief" data-m="guided"></div>
+</div>
+<div class="lab">
+<div class="map"><canvas id="gMap"></canvas></div>
+<div class="row"><button class="go" id="gRun">Fly 1000 of each</button><span><span class="key"><i style="background:var(--rust)"></i>unguided</span><span class="key"><i style="background:var(--blue)"></i>guided</span></span></div>
+<label class="sl">Guidance gain<output id="gainOut">1.0×</output><input type="range" id="gain" min="0" max="2" step="0.25" value="1"></label>
+<div class="prog"><i id="gProg"></i></div>
+<div class="stats" id="gStats"></div>
+</div>
+</div></section>
+
+<section id="lies" class="band"><div class="wrap two">
+<div>
+<h2>Step 7: pitfalls</h2>
+<p><strong>Wrong inputs.</strong> Say you assume the density is known to ±3% when it's really ±12%. The ellipse will converge nicely and still be wrong.</p>
+<p><strong>Too few samples.</strong> With N = 20, the ellipse changes every time you rerun it.</p>
+<div class="brief" data-m="lies"></div>
+</div>
+<div class="lab">
+<div class="map"><canvas id="lMap"></canvas></div>
+<label class="sl">Assumed density uncertainty (truth is 12%)<output id="assOut">3%</output><input type="range" id="ass" min="1" max="12" step="1" value="3"></label>
+<div class="row"><button class="go" id="lRun">Run the check</button><button id="lSmall">Eight ellipses, N = 20</button></div>
+<div class="prog"><i id="lProg"></i></div>
+<div class="stats" id="lStats"></div>
+</div>
+</div></section>
+
+<section id="together" class="band"><div class="wrap">
+<h2>So how does this all come together?</h2>
+<p class="lede" style="margin-top:0">Before launch, the team has to know <strong>where the rover could come down</strong>. The last eight steps were all working toward that. Here they are in order, each with its equation.</p>
+<ol class="chain">
+<li><a href="#problem"><b>Write the inputs as distributions</b></a>
+<div class="eq">xᵢ ~ N(μᵢ, σᵢ²),   i = 1 … 8</div>
+<p>Each input gets a best guess μ and a spread σ. Put all eight together and the landing becomes an integral nobody can solve by hand, because the physics is nonlinear.</p></li>
+<li><a href="#sampling"><b>Draw random samples</b></a>
+<div class="eq">Z = √(−2 ln U₁) · cos(2π U₂)
+xᵢ = μᵢ + σᵢ Z</div>
+<p>Box–Muller turns flat random numbers into Gaussian ones. Draw once for every input and you have one possible entry day.</p></li>
+<li><a href="#one"><b>Fly each sample through the physics</b></a>
+<div class="eq">D = ρ₀ k e^(−h/H) v² / (2β)
+dv/dt = −D − g sin γ</div>
+<p>RK4 steps the capsule forward until the parachute opens, and then the wind carries it the rest of the way down. Each run gives one landing point.</p></li>
+<li><a href="#many"><b>Repeat, and summarize the cloud</b></a>
+<div class="eq">m = (1/N) Σ xⱼ
+C = 1/(N−1) Σ (xⱼ − m)(xⱼ − m)ᵀ
+semi axes = 3√λ</div>
+<p>The mean m is where you expect to land. The covariance C describes the spread around it, and its eigenvalues λ set the size of the 3σ ellipse that has to fit on safe ground.</p></li>
+<li><a href="#converge"><b>Know how far to trust it</b></a>
+<div class="eq">standard error = σ / √N</div>
+<p>The error bar shrinks with √N. It doesn't care how many inputs there are, so eight cost about the same as one.</p></li>
+<li><a href="#lhs"><b>Sample smarter</b></a>
+<div class="eq">uᵢ = (πᵢ + rand) / N
+xᵢ = μᵢ + σᵢ Φ⁻¹(uᵢ)</div>
+<p>Latin hypercube spreads the samples evenly through each input. You get the same accuracy with far fewer flights.</p></li>
+<li><a href="#guided"><b>Shrink the ellipse in flight</b></a>
+<div class="eq">cos σ = cos σ_ref − K₁ Δx − K₂ Δḣ</div>
+<p>During entry, the lander compares itself to a stored path and tilts its lift to correct. Engineers pick the gains K₁ and K₂ by running Monte Carlo on the ground.</p></li>
+<li><a href="#lies"><b>Check the inputs were honest</b></a>
+<div class="eq">P(outside 3σ) = e^(−9/2) ≈ 1.1%</div>
+<p>That 1.1% assumes every σᵢ is right. If one is off, the ellipse is off too, and more samples won't fix it.</p></li>
+</ol>
+<div class="eq big">E[landing] ≈ (1/N) Σ f(xⱼ)   ±   σ/√N,     xⱼ ~ p(x)</div>
+<p>Read left to right, it says to sample the inputs, run the model, take the average, and report how big the error is. Perseverance's team did this too. Their models were far more detailed than ours, but they were checking the same thing we did: whether the landing ellipse fit inside Jezero Crater.</p>
+</div></section>
+
+<section id="yours" class="band"><div class="wrap two">
+<div>
+<h2>Your turn</h2>
+<p>Most Monte Carlo analyses follow the same five steps.</p>
+<ol class="recipe">
+<li>Write the inputs as distributions.</li>
+<li>Draw a random sample of each.</li>
+<li>Run the model.</li>
+<li>Repeat N times.</li>
+<li>Average, and report σ/√N.</li>
+</ol>
+<div class="brief" data-m="yours"></div>
+<div id="quiz"></div>
+</div>
+<div>
+<div class="codehead"><h3 style="margin:0">The whole thing in Python</h3><button id="copy">Copy code</button></div>
+<pre id="code">import numpy as np
+
+R, g0, rho0, H = 3389.5e3, 3.71, 0.020, 11.1e3   # Mars radius, gravity, density, scale height
+
+def f(s, beta, k_rho):
+    v, gam, h, x = s
+    r = R + h
+    g = g0 * (R / r) ** 2
+    D = k_rho * rho0 * np.exp(-h / H) * v**2 / (2 * beta)   # drag deceleration
+    return np.array([-D - g*np.sin(gam), -(g/v - v/r)*np.cos(gam), v*np.sin(gam), v*np.cos(gam)*R/r])
+
+def land(gam0, v0, beta, k_rho, wx, wy, dt=1.0):
+    s = np.array([v0, np.radians(gam0), 125e3, 0.0])
+    while s[0] &gt; 450 and s[2] &gt; 0:                       # fly until parachute deploy
+        k1 = f(s, beta, k_rho); k2 = f(s + dt/2*k1, beta, k_rho)
+        k3 = f(s + dt/2*k2, beta, k_rho); k4 = f(s + dt*k3, beta, k_rho)
+        s = s + dt/6*(k1 + 2*k2 + 2*k3 + k4)             # one RK4 step
+    t_chute = max(s[2], 0) / 100                         # parachute descent time
+    return s[3] + wx*t_chute, wy*t_chute
+
+rng = np.random.default_rng(1)
+N = 2000
+# 6 of the 8 inputs: lift to drag only matters for guided entry, and heading error barely moves the landing
+z = rng.standard_normal((N, 6))                          # one row of random draws per landing
+pts = np.array([land(-15.5 + 0.2*a, 5800 + 5*b, 90*(1 + 0.03*c), 1 + 0.12*d, 10*e, 10*w)
+                for a, b, c, d, e, w in z]) / 1e3        # landing points in km
+
+mean = pts.mean(axis=0)
+lam, vec = np.linalg.eigh(np.cov(pts.T))                 # ellipse axes from the covariance
+print(&quot;mean landing point (km):&quot;, mean.round(2))
+print(&quot;3 sigma semi axes (km):&quot;, (3*np.sqrt(lam)).round(2))
+print(&quot;standard error of mean downrange (km):&quot;, (pts[:, 0].std(ddof=1)/np.sqrt(N)).round(3))
+</pre>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Simplified teaching model: point mass entry, exponential atmosphere, RK4 with 1 s steps, stylized crater map. Not mission data.</p>
+<p>Made by Basmalah Abdulmajeed for EngPhys 2NM4, McMaster University.</p>
+</div></footer>
+
+
+<script>
+const BUS=[];function emit(n,d={}){BUS.forEach(f=>{try{f(n,d)}catch(e){console.error(e)}})}
+const D2R=Math.PI/180;
+const PH={R:3389.5e3,g0:3.71,rho0:0.020,H:11.1e3,h0:125e3,vd:450,low:5000,chute:100};
+const INPUTS=[
+ {k:'gam',name:'Entry flight path angle',mu:-15.5,sd:0.2,unit:'°',dp:2,why:'Set by the final trajectory correction before arrival; navigation errors leave a small residual.'},
+ {k:'v0',name:'Entry speed',mu:5800,sd:5,unit:'m/s',dp:0,why:'Known well from radio tracking, but not perfectly.'},
+ {k:'beta',name:'Ballistic coefficient m/(C_D A)',mu:90,sd:2.7,unit:'kg/m²',dp:1,why:'Drag coefficient at hypersonic speed comes from wind tunnel and CFD estimates.'},
+ {k:'kr',name:'Atmospheric density factor',mu:1,sd:0.12,unit:'×',dp:2,why:'Mars weather and dust storms change the density on the day.'},
+ {k:'LD',name:'Lift to drag ratio',mu:0.24,sd:0.012,unit:'',dp:3,why:'The capsule flies tilted to make lift. Only matters for guided entry.'},
+ {k:'psi',name:'Heading error',mu:0,sd:0.05,unit:'°',dp:3,why:'A small sideways pointing error at entry.'},
+ {k:'wx',name:'Wind, downrange',mu:0,sd:10,unit:'m/s',dp:1,why:'Pushes the parachute along the flight direction.'},
+ {k:'wy',name:'Wind, crossrange',mu:0,sd:10,unit:'m/s',dp:1,why:'Pushes the parachute sideways.'}];
+const NOM={};INPUTS.forEach(i=>NOM[i.k]=i.mu);
+function params(z,scale=1,over={}){const p={};INPUTS.forEach((v,i)=>{p[v.k]=v.mu+v.sd*scale*(over[v.k]??1)*z[i]});return p}
+let spare=null;
+function randn(){if(spare!==null){const s=spare;spare=null;return s}let u=0;while(u===0)u=Math.random();const v=Math.random(),r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)}
+function zvec(){return INPUTS.map(()=>randn())}
+function drag(s,p){return p.kr*PH.rho0*Math.exp(-s[2]/PH.H)*s[0]*s[0]/(2*p.beta)}
+function deriv(s,p,cb,sb){const v=s[0],gam=s[1],h=s[2],psi=s[5],r=PH.R+h,g=PH.g0*(PH.R/r)**2;const D=drag(s,p),L=D*p.LD,cg=Math.cos(gam);
+ return[-D-g*Math.sin(gam),L*cb/v-(g/v-v/r)*cg,v*Math.sin(gam),v*cg*Math.cos(psi)*PH.R/r,v*cg*Math.sin(psi)*PH.R/r,L*sb/(v*cg)]}
+function step(s,p,cb,sb,dt){const a=deriv(s,p,cb,sb),b=deriv(s.map((x,i)=>x+dt/2*a[i]),p,cb,sb),c=deriv(s.map((x,i)=>x+dt/2*b[i]),p,cb,sb),d=deriv(s.map((x,i)=>x+dt*c[i]),p,cb,sb);return s.map((x,i)=>x+dt/6*(a[i]+2*b[i]+2*c[i]+d[i]))}
+const G={cb0:0.5,K1:1e-4,K2:6e-3,db:2000};
+let REF=null;
+function buildRef(){const p={...NOM};let s=[p.v0,p.gam*D2R,PH.h0,0,0,0];const R={v:[],x:[],hd:[]};
+ while(s[0]>PH.vd&&s[2]>0){if(drag(s,p)>2&&(!R.v.length||s[0]<R.v[R.v.length-1])){R.v.push(s[0]);R.x.push(s[3]);R.hd.push(s[0]*Math.sin(s[1]))}s=step(s,p,G.cb0,0,1)}REF=R}
+function fly(p,guided=false,rec=false,gain=1){
+ let s=[p.v0,p.gam*D2R,PH.h0,0,0,p.psi*D2R],t=0,sign=1,idx=0;const path=rec?[[0,PH.h0]]:null,dt=1;
+ while(s[0]>PH.vd&&s[2]>0&&t<900){let cb=0,sb=0;
+  if(guided){let c=G.cb0;
+   if(drag(s,p)>2){const V=REF.v;while(idx<V.length-2&&V[idx+1]>s[0])idx++;const f=Math.min(1,Math.max(0,(V[idx]-s[0])/(V[idx]-V[idx+1])));
+    const xr=REF.x[idx]+f*(REF.x[idx+1]-REF.x[idx]),hr=REF.hd[idx]+f*(REF.hd[idx+1]-REF.hd[idx]);
+    c=G.cb0-gain*(G.K1*(s[3]-xr)+G.K2*(s[0]*Math.sin(s[1])-hr));c=Math.max(-0.2,Math.min(1,c))}
+   if(Math.abs(s[4])>G.db&&Math.sign(s[4])===sign)sign=-sign;cb=c;sb=sign*Math.sqrt(1-c*c)}
+  s=step(s,p,cb,sb,dt);t+=dt;if(rec)path.push([s[3],Math.max(0,s[2])])}
+ const hd=Math.max(0,s[2]),tc=hd/PH.chute;return{x:s[3]+p.wx*tc,y:s[4]+p.wy*tc,xd:s[3],hdep:hd,t,path,low:hd<PH.low}}
+function probit(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function lhsZ(n){const P=INPUTS.map(()=>shuffle(n));return[...Array(n)].map((_,i)=>INPUTS.map((_,d)=>probit((P[d][i]+Math.random())/n)))}
+function stats(pts){const n=pts.length;if(n<2)return null;let mx=0,my=0;pts.forEach(q=>{mx+=q[0];my+=q[1]});mx/=n;my/=n;let a=0,b=0,c=0;pts.forEach(q=>{const dx=q[0]-mx,dy=q[1]-my;a+=dx*dx;b+=dx*dy;c+=dy*dy});a/=n-1;b/=n-1;c/=n-1;
+ const m=(a+c)/2,r=Math.sqrt(((a-c)/2)**2+b*b);return{n,mx,my,a,b,c,l1:m+r,l2:Math.max(0,m-r),th:0.5*Math.atan2(2*b,a-c)}}
+buildRef();
+const TU=fly(NOM,false),TG=fly(NOM,true);
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const cv=k=>{probe.style.color=`var(${k})`;return getComputedStyle(probe).color};
+const fmt=(x,d=1)=>(Math.abs(x)<1e-12?0:x).toFixed(d);
+const km=r=>[(r.x-TU.x)/1e3,(r.y-TU.y)/1e3];
+const kmg=r=>[(r.x-TG.x)/1e3,(r.y-TG.y)/1e3];
+const redraws=[];
+function onSize(el,fn){const ro=new ResizeObserver(()=>fn());ro.observe(el);redraws.push(fn)}
+const themeObs=new MutationObserver(()=>redraws.forEach(f=>f()));themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>redraws.forEach(f=>f()))}catch(e){}
+
+/* batch runner: keeps the page responsive */
+let GEN=0;   /* bumped by a full reset: any run started earlier stops */
+function runBatch(n,make,each,done,bar){let i=0;const g=GEN;const tick=()=>{if(g!==GEN)return;const t0=performance.now();while(i<n&&performance.now()-t0<14){each(make(i),i);i++}
+ if(bar)bar.style.width=(100*i/n)+'%';if(i<n)requestAnimationFrame(tick);else if(done)done()};tick()}
+
+/* ---------- landing map ---------- */
+const SEED=[];{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<70;i++)SEED.push([r()*240-120,r()*120-60,0.3+r()*r()*3])}
+function drawMap(c,sets,opt={}){
+ const r=c.getBoundingClientRect(),W=r.width,H=r.height;if(!W||!H)return;const dpr=window.devicePixelRatio||1;
+ c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const span=opt.span||[90,36];const s=Math.min(W/span[0],H/span[1]);const cx=W/2+(opt.shift||0)*s,cy=H/2;
+ const P=(a,b)=>[cx+a*s,cy-b*s];
+ x.fillStyle=cv('--ground');x.fillRect(0,0,W,H);
+ SEED.forEach(([a,b,rr])=>{const[p,q]=P(a,b);x.beginPath();x.arc(p,q,rr*s,0,7);x.strokeStyle=cv('--floor');x.lineWidth=1.5;x.stroke()});
+ const[kx,ky]=P(9,-2);const g=x.createRadialGradient(kx,ky,4*s,kx,ky,22.5*s);g.addColorStop(0,cv('--floor'));g.addColorStop(1,cv('--ground'));
+ x.beginPath();x.arc(kx,ky,22.5*s,0,7);x.fillStyle=g;x.fill();x.lineWidth=Math.max(3,1.2*s);x.strokeStyle=cv('--rim');x.stroke();
+ x.beginPath();const[d0,d1]=P(-13,1);x.moveTo(d0,d1);[[-6,7],[-1,4],[0,-1],[-4,-6],[-12,-3]].forEach(([a,b])=>{const[p,q]=P(a,b);x.lineTo(p,q)});x.closePath();x.fillStyle=cv('--delta');x.globalAlpha=.8;x.fill();x.globalAlpha=1;
+ x.strokeStyle=cv('--floor');x.globalAlpha=.35;x.lineWidth=1;for(let a=-120;a<=120;a+=10){const[p]=P(a,0);x.beginPath();x.moveTo(p,0);x.lineTo(p,H);x.stroke()}for(let b=-60;b<=60;b+=10){const[,q]=P(0,b);x.beginPath();x.moveTo(0,q);x.lineTo(W,q);x.stroke()}x.globalAlpha=1;
+ sets.forEach(S=>{const col=cv(S.color);const rad=S.n>3000?1.4:S.n>600?1.9:2.6;
+  S.pts.forEach(q=>{const[p,qq]=P(q[0],q[1]);x.beginPath();x.arc(p,qq,rad,0,7);if(q[2]){x.strokeStyle=cv('--alarm');x.lineWidth=1.6;x.stroke()}else{x.fillStyle=col;x.globalAlpha=S.alpha||.6;x.fill();x.globalAlpha=1}})});
+ sets.forEach(S=>{(S.ell||[]).forEach(E=>{if(!E)return;const[p,q]=P(E.mx,E.my);x.beginPath();x.ellipse(p,q,3*Math.sqrt(E.l1)*s,Math.max(.5,3*Math.sqrt(E.l2)*s),-E.th,0,7);x.strokeStyle=cv(S.ecolor||S.color);x.lineWidth=S.thin?1.5:3;x.globalAlpha=S.thin?.8:1;x.stroke();x.globalAlpha=1})});
+ const[tx,ty]=P(opt.tx||0,0);x.strokeStyle=cv('--ink');x.lineWidth=2;x.beginPath();x.arc(tx,ty,7,0,7);x.moveTo(tx-12,ty);x.lineTo(tx+12,ty);x.moveTo(tx,ty-12);x.lineTo(tx,ty+12);x.stroke();
+ x.font='600 13px Barlow,sans-serif';x.fillStyle=cv('--ink');x.textBaseline='top';
+ const sb=10*s;x.fillRect(14,H-22,sb,3);x.fillText('10 km',14,H-40);
+ const lab=(t,a,b,al)=>{const[p,q]=P(a,b);x.textAlign=al||'left';x.lineWidth=3;x.strokeStyle=cv('--ground');x.strokeText(t,p,q);x.fillText(t,p,q)};
+ if(W>420){lab('Jezero Crater (stylized)',kx/s>0?9:9,19);lab('delta',-11,7.5)}
+ lab('target',(opt.tx||0)+1.4,-1.2);
+ x.textAlign='right';x.fillText('flight direction →',W-14,12);x.textAlign='left'}
+
+/* ---------- small svg plot helper ---------- */
+function ticks(a,b,n=5){const st=10**Math.floor(Math.log10((b-a)/n)),e=(b-a)/n/st,step=st*(e>=7.5?10:e>=3.5?5:e>=1.5?2:1),o=[];for(let v=Math.ceil(a/step)*step;v<=b+1e-9;v+=step)o.push(+v.toFixed(10));return o}
+function plot(el,o){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const m={l:50,r:14,t:o.title?26:10,b:40};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const tx=v=>o.xlog?Math.log10(v):v,ty=v=>o.ylog?Math.log10(v):v;
+ const X=v=>m.l+(tx(v)-tx(o.x[0]))/(tx(o.x[1])-tx(o.x[0]))*iw,Y=v=>Math.max(m.t,Math.min(m.t+ih,m.t+ih-(ty(v)-ty(o.y[0]))/(ty(o.y[1])-ty(o.y[0]))*ih));
+ const lt=(a,b)=>{const o2=[];for(let e=Math.ceil(Math.log10(a));e<=Math.log10(b)+1e-9;e++)o2.push(10**e);return o2};
+ let xt=o.xlog?lt(...o.x):ticks(...o.x,W<520?3:5),yt=o.ylog?lt(...o.y):ticks(...o.y,4);
+ let g=`<svg viewBox="0 0 ${W} ${H}">`;
+ yt.forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${o.yf?o.yf(v):v}</text>`});
+ xt.forEach(v=>{g+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${o.xf?o.xf(v):v}</text>`});
+ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--mute)"/>`;
+ if(o.title)g+=`<text x="${m.l}" y="16" style="font-weight:600;fill:var(--ink)">${o.title}</text>`;
+ g+=`<text x="${m.l+iw/2}" y="${H-4}" text-anchor="middle">${o.xl||''}</text>`;
+ (o.bars||[]).forEach(([a,b,v])=>{g+=`<rect x="${X(a)+0.5}" y="${Y(v)}" width="${Math.max(0,X(b)-X(a)-1)}" height="${m.t+ih-Y(v)}" fill="${o.barc||'var(--rust)'}" opacity=".85"/>`});
+ (o.areas||[]).forEach(A=>{g+=`<path d="M${A.up.map(p=>X(p[0])+','+Y(p[1])).join('L')}L${A.dn.slice().reverse().map(p=>X(p[0])+','+Y(p[1])).join('L')}Z" fill="${A.c}" opacity="${A.op||.18}"/>`});
+ (o.lines||[]).forEach(L=>{if(L.pts.length<2)return;g+=`<path d="M${L.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${L.c}" stroke-width="${L.w||2}" ${L.dash?'stroke-dasharray="6 5"':''} opacity="${L.op||1}"/>`});
+ (o.dots||[]).forEach(d=>{g+=`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="${d[3]||5}" fill="${d[2]}"/>`});
+ (o.labels||[]).forEach(t=>{g+=`<text x="${X(t[0])}" y="${Y(t[1])}" text-anchor="${t[3]||'start'}" style="fill:${t[4]||'var(--ink)'};font-weight:600">${t[2]}</text>`});
+ el.innerHTML=g+'</svg>'}
+
+/* ---------- hero ---------- */
+const hero={pts:[]};const hc=$('#heroMap');
+function heroDraw(){const E=stats(hero.pts);drawMap(hc,[{pts:hero.pts,color:'--rust',n:hero.pts.length,ell:[E]}],{span:[110,44]});
+ $('#heroN').textContent=hero.pts.length+' landings';if(E)$('#heroE').textContent=`${fmt(6*Math.sqrt(E.l1),0)} × ${fmt(6*Math.sqrt(E.l2),0)} km ellipse`}
+onSize(hc,heroDraw);
+function heroRun(){let k=0;const g=GEN;const tick=()=>{if(g!==GEN)return;for(let j=0;j<4&&k<500;j++,k++){const r=fly(params(zvec()));hero.pts.push([...km(r),0])}heroDraw();if(k<500)requestAnimationFrame(tick)};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){for(;k<500;k++){const r=fly(params(zvec()));hero.pts.push([...km(r),0])}heroDraw()}else setTimeout(tick,300)}
+heroRun();
+
+/* ---------- 1 inputs table ---------- */
+$('#inTable').innerHTML=INPUTS.map(i=>`<tr><td data-l="Input"><b>${i.name}</b></td><td class="n" data-l="Mean">${i.mu} ${i.unit}</td><td class="n" data-l="Spread">± ${i.sd} ${i.unit}</td></tr>`).join('');
+
+/* ---------- 2 sampling ---------- */
+const samp={u:[],z:[]};
+function histo(vals,lo,hi,nb){const c=Array(nb).fill(0),w=(hi-lo)/nb;vals.forEach(v=>{const k=Math.floor((v-lo)/w);if(k>=0&&k<nb)c[k]++});return c.map((n,i)=>[lo+i*w,lo+(i+1)*w,n])}
+function sampDraw(){const n=samp.u.length;const hu=histo(samp.u,0,1,20);const mu=Math.max(4,...hu.map(b=>b[2]));
+ plot($('#histU'),{x:[0,1],y:[0,mu*1.15],bars:hu,barc:'var(--blue)',title:'Uniform U₁ from the computer',xl:'U₁'});
+ const hz=histo(samp.z,-4,4,32);const mz=Math.max(4,...hz.map(b=>b[2]));const curve=[];for(let v=-4;v<=4.01;v+=0.1)curve.push([v,n*0.25*Math.exp(-v*v/2)/Math.sqrt(2*Math.PI)]);
+ plot($('#histZ'),{x:[-4,4],y:[0,Math.max(mz,n*0.1)*1.15],bars:hz,lines:n?[{pts:curve,c:'var(--ink)',w:2,dash:true}]:[],title:'Z after Box–Muller, with the true bell curve',xl:'Z (number of σ from the mean)'})}
+$$('[data-draw]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.draw;if(!n){samp.u=[];samp.z=[]}for(let i=0;i<n;i++){let u1=0;while(!u1)u1=Math.random();const u2=Math.random();samp.u.push(u1);samp.z.push(Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2))}sampDraw();emit('draw',{n,total:samp.u.length})}));
+onSize($('#histU'),sampDraw);
+function sampSeed(){samp.u=[];samp.z=[];for(let i=0;i<200;i++){let u1=0;while(!u1)u1=Math.random();samp.u.push(u1);samp.z.push(Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*Math.random()))}}
+sampSeed();
+
+/* ---------- 3 one landing ---------- */
+const SL=[{k:'gam',min:-16.5,max:-14.5,st:0.05},{k:'kr',min:0.6,max:1.4,st:0.02},{k:'beta',min:80,max:100,st:0.5},{k:'wx',min:-30,max:30,st:1}];
+const one={...NOM};const nomPath=fly(NOM,false,true);
+$('#oneSliders').innerHTML=SL.map(s=>{const I=INPUTS.find(i=>i.k===s.k);return`<label class="sl">${I.name}<output id="o_${s.k}"></output><input type="range" id="s_${s.k}" min="${s.min}" max="${s.max}" step="${s.st}"></label>`}).join('');
+function oneSync(){SL.forEach(s=>{const I=INPUTS.find(i=>i.k===s.k);$('#s_'+s.k).value=one[s.k];$('#o_'+s.k).textContent=(+one[s.k]).toFixed(I.dp)+' '+I.unit})}
+let anim=null;
+function oneDraw(frac=1){const r=fly(one,false,true);const all=r.path.map(p=>[p[0]/1e3,p[1]/1e3]);const k=Math.max(2,Math.round(all.length*Math.min(frac,1)));const P=all.slice(0,k);const N=nomPath.path.map(p=>[p[0]/1e3,p[1]/1e3]);
+ const flying=frac<1,chute=frac>=1,cap=P[P.length-1];
+ plot($('#trajFig'),{x:[0,600],y:[0,130],xl:'Downrange (km)',title:'Altitude (km) against downrange',
+  lines:[{pts:N,c:'var(--mute)',w:2,dash:true,op:.6}, {pts:P,c:'var(--rust)',w:3}].concat(chute?[{pts:[[r.xd/1e3,r.hdep/1e3],[r.x/1e3,0]],c:'var(--blue)',w:2,dash:true}]:[]),
+  dots:flying?[[cap[0],cap[1],'var(--rust)',8]]:[[r.xd/1e3,r.hdep/1e3,'var(--blue)',6],[r.x/1e3,0,'var(--ink)',5]],
+  labels:(chute?[[r.xd/1e3-6,r.hdep/1e3+8,'parachute','end','var(--blue)']]:[]).concat([[30,120,'entry at 125 km','start','var(--mute)'],[560,118,'dashed: nominal','end','var(--mute)']])});
+ const d=(r.x-TU.x)/1e3,tt=Math.round(r.t*Math.min(frac,1));
+ $('#oneStats').innerHTML=`<div class="stat"><b>${tt} s</b>${flying?'flying…':'flight to parachute'}</div><div class="stat"><b>${flying?fmt(cap[1],0)+' km':fmt(r.hdep/1e3,1)+' km'}</b>${flying?'altitude':'parachute altitude'}</div><div class="stat"><b>${flying?'…':(d>=0?'+':'')+fmt(d,1)+' km'}</b>miss from target</div>`}
+function landed(){const r=fly(one);emit('land',{p:{...one},miss:(r.x-TU.x)/1e3})}
+function launch(){if(anim)cancelAnimationFrame(anim);emit('launch');if(matchMedia('(prefers-reduced-motion: reduce)').matches){oneDraw(1);landed();return}const t0=performance.now(),T=2200;const f=()=>{const p=(performance.now()-t0)/T;oneDraw(p);if(p<1)anim=requestAnimationFrame(f);else{anim=null;oneDraw(1);landed()}};f()}
+SL.forEach(s=>$('#s_'+s.k).addEventListener('input',e=>{if(anim){cancelAnimationFrame(anim);anim=null}one[s.k]=+e.target.value;oneSync();oneDraw()}));
+$('#oneLaunch').addEventListener('click',launch);
+$('#oneRand').addEventListener('click',()=>{Object.assign(one,params(zvec()));SL.forEach(s=>{one[s.k]=Math.min(s.max,Math.max(s.min,one[s.k]))});oneSync();launch()});
+$('#oneNom').addEventListener('click',()=>{if(anim){cancelAnimationFrame(anim);anim=null}Object.assign(one,NOM);oneSync();oneDraw()});
+oneSync();onSize($('#trajFig'),()=>{if(!anim)oneDraw()});
+
+/* ---------- 4 many landings ---------- */
+const many={pts:[],scale:1};const mc=$('#manyMap');
+function manyDraw(){const E=stats(many.pts),n=many.pts.length;drawMap(mc,[{pts:many.pts,color:'--rust',n,ell:[E]}],{span:[80,34]});
+ if(!E){$('#manyStats').innerHTML=`<div class="stat"><b>${n}</b>landings</div>`;$('#covOut').textContent='Need at least 2 landings for a covariance.';return}
+ const sx=Math.sqrt(E.a);
+ $('#manyStats').innerHTML=`<div class="stat"><b>${n}</b>landings</div><div class="stat"><b>${E.mx>=0?'+':''}${fmt(E.mx,1)} ± ${fmt(sx/Math.sqrt(n),1)} km</b>mean miss ± σ/√N</div><div class="stat u"><b>${fmt(6*Math.sqrt(E.l1),1)} × ${fmt(6*Math.sqrt(E.l2),1)} km</b>3σ ellipse</div>`;
+ $('#covOut').textContent=`C = [ ${fmt(E.a,1).padStart(6)}  ${fmt(E.b,1).padStart(5)} ]  km²\n    [ ${fmt(E.b,1).padStart(6)}  ${fmt(E.c,1).padStart(5)} ]\n\nsemi axes = 3√λ = ${fmt(3*Math.sqrt(E.l1),1)} km, ${fmt(3*Math.sqrt(E.l2),1)} km`}
+let manyBusy=false;
+function manyAdd(n){if(manyBusy)return;manyBusy=true;$$('[data-add]').forEach(b=>b.disabled=true);
+ let i=0;const g=GEN,per=Math.max(1,Math.ceil(n/40));const tick=()=>{if(g!==GEN)return;for(let j=0;j<per&&i<n;j++,i++){const r=fly(params(zvec(),many.scale));many.pts.push([...km(r),0])}manyDraw();if(i<n)requestAnimationFrame(tick);else{manyBusy=false;$$('[data-add]').forEach(b=>b.disabled=false);emit('many',{n:many.pts.length})}};tick()}
+$$('[data-add]').forEach(b=>b.addEventListener('click',()=>manyAdd(+b.dataset.add)));
+$('#manyReset').addEventListener('click',()=>{many.pts=[];manyDraw()});
+onSize(mc,manyDraw);manyAdd(10);
+
+/* ---------- 5 convergence ---------- */
+const conv={runs:[]};const CN=2000,CR=6;const CC=['var(--rust)','var(--blue)','#f2c14e','#b98cff','#4fd18b','#ff6fa3'];
+function convDraw(){const runs=conv.runs;let all=[];runs.forEach(r=>all=all.concat(r));const done=runs.length===CR&&runs[CR-1].length===CN;
+ const mu=all.length?all.reduce((a,b)=>a+b,0)/all.length:0;const sd=all.length>2?Math.sqrt(all.reduce((a,b)=>a+(b-mu)**2,0)/(all.length-1)):11;
+ const lines=runs.map((r,i)=>{let s=0;const p=[];r.forEach((v,j)=>{s+=v;const n=j+1;if(n<10||n%5===0)p.push([n,s/n])});return{pts:p,c:CC[i],w:1.8}});
+ const up=[],dn=[];for(let n=1;n<=CN;n=Math.ceil(n*1.15)){up.push([n,mu+2*sd/Math.sqrt(n)]);dn.push([n,mu-2*sd/Math.sqrt(n)])}
+ plot($('#funnel'),{x:[1,CN],xlog:true,y:[mu-15,mu+15],title:'Running estimate of the mean miss (km)',xl:'N, landings so far',areas:[{up,dn,c:'var(--ink)',op:.1}],lines:lines.concat([{pts:[[1,mu],[CN,mu]],c:'var(--ink)',w:1,dash:true}]),labels:runs.length?[[3,mu+2*sd/Math.sqrt(3)+1,'±2σ/√N','start','var(--mute)']]:[]});
+ const el=runs.map((r,i)=>{let s=0;const p=[];r.forEach((v,j)=>{s+=v;const n=j+1;if(n%Math.max(1,Math.floor(n/8))===0||n<10)p.push([n,Math.max(1e-3,Math.abs(s/n-mu))])});return{pts:p,c:CC[i],w:1.4,op:.75}});
+ plot($('#loglog'),{x:[1,CN],xlog:true,y:[1e-2,30],ylog:true,yf:v=>v>=1?v:v.toFixed(2),title:'Error |estimate − truth| (km), log scale',xl:'N, landings so far',lines:el.concat([{pts:[[1,sd],[CN,sd/Math.sqrt(CN)]],c:'var(--ink)',w:3}]),labels:[[CN*0.5,sd/Math.sqrt(CN*0.5)*2.2,'σ/√N, slope −1/2','end']]});
+ if(done)$('#convNote').textContent=`Pooled over 12,000 landings: σ = ${fmt(sd,2)} km, so with N = 2000 the standard error is ${fmt(sd/Math.sqrt(CN),2)} km.`}
+$('#convRun').addEventListener('click',e=>{e.target.disabled=true;conv.runs=[];let last=0;
+ runBatch(CN*CR,()=>fly(params(zvec())),(r,i)=>{const k=Math.floor(i/CN);if(!conv.runs[k])conv.runs[k]=[];conv.runs[k].push((r.x-TU.x)/1e3);if(performance.now()-last>120){last=performance.now();convDraw()}},()=>{e.target.disabled=false;convDraw();emit('conv')},$('#convProg'))});
+onSize($('#funnel'),convDraw);onSize($('#loglog'),convDraw);
+
+/* ---------- 6 Latin hypercube ---------- */
+let sq={r:[],l:[]};
+function sqNew(){const n=10;sq.r=[...Array(n)].map(()=>[Math.random(),Math.random()]);const a=shuffle(n),b=shuffle(n);sq.l=[...Array(n)].map((_,i)=>[(a[i]+Math.random())/n,(b[i]+Math.random())/n])}
+function sqDraw(el,pts,title,grid){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const S=Math.min(W-20,H-34),x0=(W-S)/2,y0=28;let g=`<svg viewBox="0 0 ${W} ${H}"><text x="${x0}" y="18" style="font-weight:600;fill:var(--ink)">${title}</text><rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="none" stroke="var(--mute)"/>`;
+ if(grid)for(let i=1;i<10;i++){g+=`<line x1="${x0+i*S/10}" x2="${x0+i*S/10}" y1="${y0}" y2="${y0+S}" stroke="var(--line)"/><line y1="${y0+i*S/10}" y2="${y0+i*S/10}" x1="${x0}" x2="${x0+S}" stroke="var(--line)"/>`}
+ pts.forEach(p=>{g+=`<circle cx="${x0+p[0]*S}" cy="${y0+S-p[1]*S}" r="5" fill="${grid?'var(--blue)':'var(--rust)'}"/>`});el.innerHTML=g+'</svg>'}
+function sqAll(){sqDraw($('#sqR'),sq.r,'Random: clumps and gaps',false);sqDraw($('#sqL'),sq.l,'LHS: one per row and column',true)}
+$('#lhsNew').addEventListener('click',()=>{sqNew();sqAll();emit('lhsNew')});sqNew();onSize($('#sqR'),sqAll);
+const lhs={r:[],l:[]};
+function sd(a){const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))}
+function stripDraw(){const el=$('#strip'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const all=lhs.r.concat(lhs.l);const c=all.length?all.reduce((a,b)=>a+b,0)/all.length:1;
+ const lo=c-5,hi=c+5,m=86,X=v=>m+(v-lo)/(hi-lo)*(W-m-16);let g=`<svg viewBox="0 0 ${W} ${H}">`;
+ ticks(lo,hi,W<520?3:6).forEach(v=>{g+=`<line x1="${X(v)}" x2="${X(v)}" y1="20" y2="${H-40}" stroke="var(--line)"/><text x="${X(v)}" y="${H-22}" text-anchor="middle">${fmt(v,0)}</text>`});
+ g+=`<text x="${m+(W-m-16)/2}" y="${H-4}" text-anchor="middle">Estimated mean downrange miss (km), N = 50 each</text>`;
+ [['Random',lhs.r,'var(--rust)',H*0.3],['LHS',lhs.l,'var(--blue)',H*0.58]].forEach(([n,a,col,y])=>{g+=`<text x="8" y="${y+4}" style="font-weight:600;fill:var(--ink)">${n}</text>`;a.forEach((v,i)=>{g+=`<circle cx="${X(Math.max(lo,Math.min(hi,v)))}" cy="${y+((i%5)-2)*4}" r="4" fill="${col}" opacity=".7"/>`})});
+ el.innerHTML=g+'</svg>';
+ if(lhs.l.length>2&&lhs.r.length>2){const a=sd(lhs.r),b=sd(lhs.l),f=(a/b)**2;$('#lhsStats').innerHTML=`<div class="stat u"><b>${fmt(a,2)} km</b>scatter of random estimates</div><div class="stat g"><b>${fmt(b,2)} km</b>scatter of LHS estimates</div><div class="stat"><b>${fmt(f,0)}×</b>less variance. 50 LHS runs are worth about ${Math.round(50*f).toLocaleString()} random ones</div>`}}
+$('#lhsRun').addEventListener('click',e=>{e.target.disabled=true;lhs.r=[];lhs.l=[];const R=40,N=50;let jobs=[];for(let k=0;k<R;k++){jobs.push(...[...Array(N)].map(zvec).map(z=>['r',k,z]));jobs.push(...lhsZ(N).map(z=>['l',k,z]))}
+ const acc={r:Array(R).fill(0),l:Array(R).fill(0)},cnt={r:Array(R).fill(0),l:Array(R).fill(0)};
+ runBatch(jobs.length,i=>[jobs[i],fly(params(jobs[i][2]))],([j,r])=>{const[t,k]=j;acc[t][k]+=(r.x-TU.x)/1e3;if(++cnt[t][k]===N){lhs[t].push(acc[t][k]/N);stripDraw()}},()=>{e.target.disabled=false;stripDraw();emit('lhs')},$('#lhsProg'))});
+onSize($('#strip'),stripDraw);
+
+/* ---------- 7 guided ---------- */
+const gd={u:[],g:[],gain:1,lu:0,lg:0};const gc=$('#gMap');
+function gDraw(){const Eu=stats(gd.u),Eg=stats(gd.g);drawMap(gc,[{pts:gd.u,color:'--rust',n:gd.u.length,alpha:.45,ell:[Eu]},{pts:gd.g,color:'--blue',n:gd.g.length,alpha:.55,ell:[Eg]}],{span:[80,34]});
+ const ar=E=>E?Math.PI*9*Math.sqrt(E.l1*E.l2):0;
+ $('#gStats').innerHTML=Eu&&Eg?`<div class="stat u"><b>${fmt(6*Math.sqrt(Eu.l1),0)} × ${fmt(6*Math.sqrt(Eu.l2),0)} km</b>unguided ellipse</div><div class="stat g"><b>${fmt(6*Math.sqrt(Eg.l1),0)} × ${fmt(6*Math.sqrt(Eg.l2),0)} km</b>guided ellipse, gain ${gd.gain}×</div><div class="stat"><b>${fmt(6*Math.sqrt(Eu.l1)/(6*Math.sqrt(Eg.l1)),1)}×</b>shorter with guidance</div>`:''}
+function gRun(onlyG){const b=$('#gRun');b.disabled=true;if(!onlyG){gd.u=[];gd.lu=0}gd.g=[];gd.lg=0;const N=1000,tot=onlyG?N:2*N;
+ runBatch(tot,i=>{const g=onlyG||i%2===1;const r=fly(params(zvec()),g,false,gd.gain);return[g,r]},([g,r])=>{if(g){gd.g.push([...kmg(r),0])}else{gd.u.push([...km(r),0])}},()=>{b.disabled=false;gDraw();emit('guided',{gain:gd.gain})},$('#gProg'))}
+$('#gRun').addEventListener('click',()=>gRun(false));
+$('#gain').addEventListener('input',e=>{gd.gain=+e.target.value;$('#gainOut').textContent=gd.gain.toFixed(2).replace(/0$/,'')+'×'});
+$('#gain').addEventListener('change',()=>{if(gd.u.length)gRun(true)});
+onSize(gc,gDraw);
+
+/* ---------- 8 when it lies ---------- */
+const li={tr:[],E:null,ells:[],out:null};const lc=$('#lMap');
+function inside(E,q){const dx=q[0]-E.mx,dy=q[1]-E.my,c=Math.cos(E.th),s=Math.sin(E.th),u=c*dx+s*dy,v=-s*dx+c*dy;return u*u/(9*E.l1)+v*v/(9*Math.max(E.l2,1e-9))<=1}
+function lDraw(){const sets=[{pts:li.tr,color:'--ink',n:li.tr.length,alpha:.35}];if(li.E)sets.push({pts:[],color:'--rust',ell:[li.E]});if(li.ells.length)sets.push({pts:[],color:'--blue',ell:li.ells,thin:true});drawMap(lc,sets,{span:[80,34]});
+ let h='';if(li.out!==null)h+=`<div class="stat u"><b>${fmt(li.out,1)}%</b>of true landings fell outside the assumed 3σ ellipse. It should be 1.1%, so that's ${fmt(li.out/1.1,0)} times too many</div>`;
+ if(li.ells.length){const a=li.ells.map(E=>6*Math.sqrt(E.l1));h+=`<div class="stat g"><b>${fmt(Math.min(...a),0)} to ${fmt(Math.max(...a),0)} km</b>ellipse length from eight runs of N = 20</div>`}
+ $('#lStats').innerHTML=h||'<div class="stat"><b>Dark dots</b>show where the capsule really lands</div>'}
+$('#ass').addEventListener('input',e=>{$('#assOut').textContent=e.target.value+'%'});
+$('#lRun').addEventListener('click',e=>{e.target.disabled=true;const f=(+$('#ass').value/100)/0.12;const A=[];li.tr=[];li.ells=[];const N=1000;
+ runBatch(2*N,i=>i<N?['a',fly(params(zvec(),1,{kr:f}))]:['t',fly(params(zvec()))],([t,r])=>{(t==='a'?A:li.tr).push([...km(r),0])},()=>{li.E=stats(A);li.out=100*li.tr.filter(q=>!inside(li.E,q)).length/li.tr.length;e.target.disabled=false;lDraw();emit('check',{ass:+$('#ass').value,out:li.out})},$('#lProg'))});
+$('#lSmall').addEventListener('click',()=>{li.ells=[...Array(8)].map(()=>stats([...Array(20)].map(()=>km(fly(params(zvec()))))));lDraw();emit('small')});
+onSize(lc,lDraw);
+
+/* ---------- 9 quiz + code ---------- */
+const QZ=[
+ {q:'You run 500 landings and the standard error on the mean miss is 0.6 km. How many landings do you need to get it down to 0.3 km?',o:['1000','2000','250,000'],a:1,e:'Error scales as 1/√N, so halving it takes four times the samples. That comes to 2000.'},
+ {q:'The team adds two more uncertain inputs, going from 8 to 10. For the same accuracy on the mean, how many runs does Monte Carlo need?',o:['About the same N','100× more runs','A finer grid'],a:0,e:'About the same. The σ/√N rule doesn\'t depend on how many inputs there are, and each run just draws two extra random numbers. A grid would need 100 times more points.'},
+ {q:'Every run converges nicely, but the wind spread you assumed was half the true value. What does that do to the predicted ellipse?',o:['Nothing, it converged','Makes it too small','Makes it too large'],a:1,e:'It comes out too small. Convergence only removes sampling error. If the input spreads are wrong, you get a precise answer that is still wrong, just like in Step 7.'}];
+$('#quiz').innerHTML='<h3>Check yourself</h3>'+QZ.map((q,i)=>`<div class="q" id="q${i}"><p style="margin-bottom:4px">${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><p class="fb">${q.e}</p></div>`).join('');
+$$('[data-q]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.q,j=+b.dataset.o,Q=QZ[i],box=$('#q'+i);box.classList.add('done');b.classList.add(j===Q.a?'right':'wrong');box.querySelectorAll('button')[Q.a].classList.add('right');emit('quiz',{i,right:j===Q.a})}));
+$('#copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#code').textContent);e.target.textContent='Copied'}catch(err){e.target.textContent='Select the code to copy'}setTimeout(()=>e.target.textContent='Copy code',2000)});
+
+/* ---------- full reset: every figure back to how the page loads ---------- */
+window.resetFigures=function(){GEN++;if(anim){cancelAnimationFrame(anim);anim=null}
+ $$('.lab button').forEach(b=>b.disabled=false);manyBusy=false;$$('.prog i').forEach(i=>i.style.width='0');
+ hero.pts=[];$('#heroE').textContent='3σ ellipse';heroDraw();heroRun();
+ sampSeed();sampDraw();
+ Object.assign(one,NOM);oneSync();oneDraw();
+ many.pts=[];manyDraw();manyAdd(10);
+ conv.runs=[];$('#convNote').textContent='2000 landings each';convDraw();
+ sqNew();sqAll();lhs.r=[];lhs.l=[];$('#lhsStats').innerHTML='';stripDraw();
+ gd.u=[];gd.g=[];gd.gain=1;$('#gain').value=1;$('#gainOut').textContent='1.0×';gDraw();
+ li.tr=[];li.E=null;li.ells=[];li.out=null;$('#ass').value=3;$('#assOut').textContent='3%';lDraw();
+ $$('#quiz .q').forEach(q=>{q.classList.remove('done');q.querySelectorAll('button').forEach(b=>b.classList.remove('right','wrong'))});
+ $('#copy').textContent='Copy code'};
+}
+
+</script>
+
+<script>
+/* starfield: three parallax layers, twinkle, occasional shooting star */
+{
+const c=document.getElementById('stars'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,dpr=1,stars=[],shoot=null,last=0,nextShoot=performance.now()+4000;
+function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+ const n=Math.round(W*H/2600);stars=[...Array(n)].map(()=>{const l=Math.random();return{x:Math.random()*W,y:Math.random()*H*1.6,r:l<.75?.5+Math.random()*.6:l<.95?1+Math.random()*.6:1.6+Math.random()*.8,
+  d:l<.75?.03:l<.95?.08:.15,p:Math.random()*6.28,s:.5+Math.random()*1.5,h:Math.random()<.15?(Math.random()<.5?'255,214,190':'190,225,255'):'255,255,255'}});draw(performance.now())}
+function draw(t){x.clearRect(0,0,W,H);const sy=scrollY;
+ for(const s of stars){const y=((s.y-sy*s.d)%(H*1.6)+H*1.6)%(H*1.6);if(y>H)continue;const a=still?.8:.55+.45*Math.sin(s.p+t/1000*s.s);
+  x.globalAlpha=a;x.fillStyle=`rgb(${s.h})`;x.beginPath();x.arc(s.x,y,s.r,0,6.283);x.fill();
+  if(s.r>1.6){x.globalAlpha=a*.25;x.beginPath();x.arc(s.x,y,s.r*3,0,6.283);x.fill()}}
+ if(shoot){const k=(t-shoot.t0)/900;if(k>1)shoot=null;else{const hx=shoot.x+shoot.vx*k,hy=shoot.y+shoot.vy*k,g=x.createLinearGradient(hx,hy,hx-shoot.vx*.25,hy-shoot.vy*.25);
+  g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.globalAlpha=1-k;x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-shoot.vx*.25,hy-shoot.vy*.25);x.stroke()}}
+ x.globalAlpha=1}
+function loop(t){if(t-last>33&&!document.hidden){last=t;if(!shoot&&t>nextShoot){shoot={t0:t,x:Math.random()*W*.8,y:Math.random()*H*.4,vx:300+Math.random()*300,vy:120+Math.random()*120};nextShoot=t+6000+Math.random()*8000}draw(t)}requestAnimationFrame(loop)}
+addEventListener('resize',size);size();
+if(still)addEventListener('scroll',()=>draw(0),{passive:true});else requestAnimationFrame(loop);
+}
+</script>
+
+<aside id="hud" aria-label="Mission Control">
+<div class="hh"><span class="dot" aria-hidden="true"></span>Mission Control<span id="hudMini"></span><button id="hudMin" aria-expanded="true">Hide</button></div>
+<div class="hb">
+<div class="rk"><b id="rank">Cadet</b><span id="xp">0 XP</span></div>
+<div class="prog"><i id="hudProg"></i></div>
+<button id="hudNext"></button>
+<div class="row snd"><button id="musicBtn" aria-pressed="false">♪ Music off</button><button id="sfxBtn" aria-pressed="true">Effects on</button></div>
+<label class="vol">Volume<input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label>
+<div class="hfoot"><span id="flown">0 landings flown</span><button class="linkbtn" id="resetBtn">Reset progress</button></div>
+</div>
+</aside>
+<div id="radio" aria-live="polite"></div>
+<div id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneTitle"><div class="card">
+<h2 id="doneTitle">Mission accomplished</h2>
+<p>Your landing ellipse fits inside Jezero Crater. You finished with the rank of</p>
+<div class="big" id="doneRank"></div>
+<p><b id="doneXp"></b> · <b id="doneFlown"></b> simulated landings</p>
+<div class="row"><button class="go" id="doneClose">Back to the lesson</button><button id="doneReset">Fly it again</button></div>
+</div></div>
+<div id="congrats" hidden><div class="cg" role="status" aria-live="polite">
+<button class="cg-x" id="cgX" aria-label="Close">×</button>
+<div class="badge" aria-hidden="true">✓</div>
+<span class="cg-k" id="cgK"></span>
+<h3>Mission complete!</h3>
+<p class="cg-t" id="cgT"></p>
+<p class="cg-r" id="cgR"></p>
+<div class="row"><button class="go" id="cgNext">Next mission ↓</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='mars-mc-lesson-v1';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MS=[
+ {id:'problem',title:'Mission briefing',
+  pred:{q:'Which input do you think moves the landing point the most?',o:['Entry angle','Air density','Wind'],a:0,
+   e:'It\'s the entry angle. A one σ change (0.2°) moves the landing about 8 km. Density comes second at about 6 km, and wind moves it less than 1 km.'},
+  obj:[],deb:'You\'ll see the entry angle effect for yourself in Step 2.'},
+ {id:'sampling',title:'Make random inputs',
+  pred:{q:'If you draw only 10 values of Z, will the histogram look like a bell curve?',o:['Yes, roughly','No, too lumpy'],a:1,
+   e:'No. Ten samples is far too few, and the bell shape only shows up after a few hundred.'},
+  obj:[{id:'d10',t:'Press Clear, then Draw 10',say:'Pretty lumpy. That\'s sampling noise.'},
+       {id:'d1000',t:'Draw 1000',say:'Now the bell curve shows up.'}],
+  deb:'Every random input on this page comes from μ + σZ.'},
+ {id:'one',title:'Fly one landing',
+  pred:{q:'If the capsule comes in steeper (a more negative angle), where will it land?',o:['Short of the target','Past the target','About the same place'],a:0,
+   e:'Short. It reaches thick air sooner and slows down earlier. At −16° it lands about 19 km short.'},
+  obj:[{id:'steep',t:'Launch at −16° or steeper',say:'See how it dives and comes down short?'},
+       {id:'thin',t:'Launch with density at 0.8× or less',say:'Thinner air means less drag, so it flies farther before the parachute opens.'},
+       {id:'chal',chal:true,t:'Bonus: at density 0.7× or less, land within 2 km of the target',say:'Nice landing. You made up for the thin air with a steeper entry.'}],
+  deb:'Nobody knows the real inputs exactly, so the next step flies thousands of them.'},
+ {id:'many',title:'Fly thousands',
+  pred:{q:'Going from 100 landings to 1000, what happens to the ellipse?',o:['It gets bigger','It gets smaller','It stays about the same size but stops jumping around'],a:2,
+   e:'More samples don\'t change the real spread. They just measure it more accurately.'},
+  obj:[{id:'m100',t:'Get to 100 landings',say:'It has a shape now, but it still moves around a lot.'},
+       {id:'m1000',t:'Get to 1000 landings',say:'At 1000 it has settled down. This is the ellipse that would go on the site map.'}],
+  deb:'The next question is how much you can trust that ellipse.'},
+ {id:'converge',title:'How many is enough?',
+  pred:{q:'To cut the error in half, how many more landings do you need?',o:['2 times as many','4 times as many','10 times as many'],a:1,
+   e:'Four times as many, because the error goes as 1/√N.'},
+  obj:[{id:'run',t:'Run the six experiments',say:'All six runs end up inside the σ/√N band.'}],
+  deb:'It converges slowly, but you always have a rough idea of how big your error is.'},
+ {id:'lhs',title:'Sample smarter',
+  pred:{q:'Using 50 landings per estimate, which method will scatter less?',o:['Plain random','Latin hypercube','Neither'],a:1,
+   e:'Latin hypercube. Its samples cover each input evenly, so there are no lucky clumps pulling the average around.'},
+  obj:[{id:'shuf',t:'Press New samples and compare the two squares',say:'The random square has clumps and gaps. The LHS one has a dot in every row and column.'},
+       {id:'race',t:'Race the two methods',say:'LHS gives tighter answers with the same number of flights.'}],
+  deb:'When one real simulation takes hours, needing fewer runs matters a lot.'},
+ {id:'guided',title:'Onboard guidance',
+  pred:{q:'Guidance tilts the lift to fix downrange errors. What do you think happens to the sideways spread?',o:['It shrinks','It stays the same','It grows'],a:2,
+   e:'It grows. Tilting the lift sideways pushes the capsule sideways too. In this model the ellipse goes from about 68 × 5 km to about 24 × 12 km.'},
+  obj:[{id:'fly',t:'Fly 1000 of each',say:'The blue guided ellipse is much shorter, though a bit wider.'},
+       {id:'zero',t:'Drag the gain to 0',say:'With no corrections, the guided ellipse stretches back out.'}],
+  deb:'Engineers run comparisons like this one to choose the gains.'},
+ {id:'lies',title:'Pitfalls',
+  pred:{q:'You assume density is known to ±3%, but it\'s really ±12%. How many real landings will fall outside your ellipse?',o:['About 1%','A lot more than 1%'],a:1,
+   e:'A lot more. The simulation converges fine, but the inputs it started from were wrong.'},
+  obj:[{id:'low',t:'Run the check at 3% or less',say:d=>`${d.out.toFixed(1)}% landed outside. It should have been 1.1%.`},
+       {id:'true',t:'Run it again at 12%',say:d=>`${d.out.toFixed(1)}% outside, which is about right now that the inputs are correct.`},
+       {id:'small',t:'Draw eight ellipses with N = 20',say:'Same model, eight different ellipses. Twenty samples isn\'t enough.'}],
+  deb:'More samples can\'t fix bad inputs, and σ/√N won\'t warn you about them.'},
+ {id:'yours',title:'Your turn',pred:null,
+  obj:[{id:'all',t:'Answer all three questions',say:'That\'s all three.'},
+       {id:'perfect',chal:true,t:'Bonus: get all three right on the first try',say:'All three right on the first try.'}],
+  deb:'Copy the Python code and try running it yourself.'}];
+
+/* ---------- state ---------- */
+const S={done:{},pred:{},quiz:{},xp:0,flown:0,music:false,sfx:true,vol:.6,shown:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)}
+const RANKS=[[0,'Cadet'],[250,'Trajectory Trainee'],[700,'Flight Dynamics Officer'],[1200,'EDL Engineer'],[1650,'Flight Director']];
+const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
+const isDone=(m,o)=>!!S.done[m+'.'+o];
+const req=m=>m.obj.filter(o=>!o.chal);
+const mDone=m=>(!m.pred||S.pred[m.id]!=null)&&req(m).every(o=>isDone(m.id,o.id));
+const units=m=>req(m).length+(m.pred?1:0);
+const got=m=>req(m).filter(o=>isDone(m.id,o.id)).length+(m.pred&&S.pred[m.id]!=null?1:0);
+const TOTAL=MS.reduce((a,m)=>a+units(m),0);
+const _fly=fly;fly=function(){S.flown++;if(S.flown%250===0){save();hud()}return _fly.apply(this,arguments)};
+
+/* ---------- audio: music is generated live, no audio files ---------- */
+const AU={ctx:null,on:false,timer:null,step:0,nextT:0};
+const mf=m=>440*2**((m-69)/12);
+const CH=[[45,57,60,64,71],[41,57,60,64,69],[43,55,59,64,67],[40,55,59,62,67]];
+function ac(){
+ if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C();AU.ctx=c;
+  const comp=c.createDynamicsCompressor();comp.connect(c.destination);
+  AU.master=c.createGain();AU.master.gain.value=S.vol;AU.master.connect(comp);
+  AU.music=c.createGain();AU.music.gain.value=0;AU.music.connect(AU.master);
+  AU.sfx=c.createGain();AU.sfx.gain.value=.8;AU.sfx.connect(AU.master);
+  const nb=c.createBuffer(1,c.sampleRate*3,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;AU.nbuf=nb;}
+ if(AU.ctx.state==='suspended')AU.ctx.resume();return AU.ctx}
+function musicInit(){const c=AU.ctx;
+ const len=c.sampleRate*3.5,buf=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}
+ AU.rev=c.createConvolver();AU.rev.buffer=buf;const rg=c.createGain();rg.gain.value=.55;AU.rev.connect(rg);rg.connect(AU.music);
+ AU.dly=c.createDelay(2);AU.dly.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.4;const dl=c.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2200;
+ AU.dly.connect(dl);dl.connect(fb);fb.connect(AU.dly);dl.connect(AU.music);dl.connect(AU.rev);
+ AU.padF=c.createBiquadFilter();AU.padF.type='lowpass';AU.padF.frequency.value=900;AU.padF.Q.value=.7;
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.05;lg.gain.value=500;lfo.connect(lg);lg.connect(AU.padF.frequency);lfo.start();
+ const pg=c.createGain();pg.gain.value=.9;AU.padF.connect(pg);pg.connect(AU.music);pg.connect(AU.rev);
+ [[55,.08],[82.41,.04]].forEach(([f,v])=>{const o=c.createOscillator();o.frequency.value=f;const g=c.createGain();g.gain.value=v;o.connect(g);g.connect(AU.music);o.start()});
+ const ns=c.createBufferSource();ns.buffer=AU.nbuf;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=1.2;
+ const wl=c.createOscillator(),wg=c.createGain();wl.frequency.value=.07;wg.gain.value=300;wl.connect(wg);wg.connect(bp.frequency);wl.start();
+ const ng=c.createGain();ng.gain.value=.035;ns.connect(bp);bp.connect(ng);ng.connect(AU.music);ns.start();AU.inited=true}
+function pad(ch,t,dur){const c=AU.ctx;ch.forEach((m,k)=>{const g=c.createGain(),pk=k?.022:.05;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+2.5);g.gain.setValueAtTime(pk,t+dur-.5);g.gain.linearRampToValueAtTime(0,t+dur+2.5);g.connect(AU.padF);
+ (k?[-7,7]:[0]).forEach(det=>{const o=c.createOscillator();o.type=k?'sawtooth':'triangle';o.frequency.value=mf(m);o.detune.value=det;o.connect(g);o.start(t);o.stop(t+dur+2.6)})})}
+function ping(m,t){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=mf(m);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g);g.connect(AU.music);g.connect(AU.dly);o.start(t);o.stop(t+1.7)}
+function sched(){const c=AU.ctx;while(AU.nextT<c.currentTime+1.5){const t=AU.nextT,s=AU.step,ch=CH[Math.floor(s/16)%CH.length];
+ if(s%16===0)pad(ch,t,8);
+ if(Math.random()<.4){const tones=ch.slice(1);ping(tones[Math.floor(Math.random()*tones.length)]+12+(Math.random()<.3?12:0),t)}
+ AU.step++;AU.nextT+=.5}}
+function fadeMusic(to,sec){const g=AU.music.gain,n=AU.ctx.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(to,n+sec)}
+function startMusic(){if(!ac())return;if(!AU.inited)musicInit();AU.on=true;
+ if(AU.timer==null){AU.step=0;AU.nextT=AU.ctx.currentTime+.1;sched();AU.timer=setInterval(sched,250)}fadeMusic(.8,2.5)}
+function stopMusic(){AU.on=false;if(!AU.ctx)return;fadeMusic(0,1.5);setTimeout(()=>{if(!AU.on&&AU.timer!=null){clearInterval(AU.timer);AU.timer=null}},1700)}
+function tone(t,f,d,type,g,f2){const c=AU.ctx,o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.01);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(AU.sfx);o.start(t);o.stop(t+d+.05)}
+function nz(t,d,f1,f2,g){const c=AU.ctx,s=c.createBufferSource();s.buffer=AU.nbuf;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;
+ bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+d);const e=c.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+Math.min(.15,d/4));e.gain.exponentialRampToValueAtTime(.0001,t+d);
+ s.connect(bp);bp.connect(e);e.connect(AU.sfx);s.start(t);s.stop(t+d+.05)}
+const SFX={
+ chime:t=>{tone(t,880,.5,'triangle',.12);tone(t+.1,1318.5,.7,'triangle',.12)},
+ right:t=>{tone(t,660,.15,'triangle',.12);tone(t+.08,990,.35,'triangle',.12)},
+ wrong:t=>tone(t,300,.25,'triangle',.1,200),
+ launch:t=>nz(t,2.2,2500,180,.25),
+ thud:t=>{tone(t,110,.6,'sine',.5,38);nz(t,.5,900,120,.2)},
+ fanfare:t=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(t+i*.13,f,i===3?1.2:.5,'triangle',.11)),
+ radio:t=>nz(t,.09,3000,2000,.04),
+ ship:t=>{const c=AU.ctx,d=2.6,m=d*.45,out=c.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.35,t+m);out.gain.exponentialRampToValueAtTime(.0001,t+d);
+  let dest=AU.sfx;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.setValueAtTime(-1,t);p.pan.linearRampToValueAtTime(1,t+d);p.connect(AU.sfx);dest=p}out.connect(dest);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(300,t);lp.frequency.linearRampToValueAtTime(1600,t+m);lp.frequency.exponentialRampToValueAtTime(220,t+d);lp.connect(out);
+  [[70,0],[70,9],[35,0]].forEach(([f,det],k)=>{const o=c.createOscillator();o.type=k===2?'sine':'sawtooth';o.detune.value=det;   // engine hum, pitch drops as it passes (doppler)
+   o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.6,t+m);o.frequency.exponentialRampToValueAtTime(f*.6,t+d);o.connect(lp);o.start(t);o.stop(t+d+.05)});
+  const s=c.createBufferSource();s.buffer=AU.nbuf;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;   // rushing exhaust
+  bp.frequency.setValueAtTime(400,t);bp.frequency.exponentialRampToValueAtTime(3200,t+m);bp.frequency.exponentialRampToValueAtTime(300,t+d);const ng=c.createGain();ng.gain.value=1.2;s.connect(bp);bp.connect(ng);ng.connect(out);s.start(t);s.stop(t+d+.05)}};
+function sfx(n){if(!S.sfx)return;const c=ac();if(!c||c.state!=='running')return;SFX[n](c.currentTime+.02)}
+
+/* ---------- lesson UI ---------- */
+function renderBrief(m){const i=MS.indexOf(m),el=document.querySelector(`.brief[data-m="${m.id}"]`);if(!el)return;const p=S.pred[m.id];
+ let h=`<div class="bh"><span>Mission ${i+1} of ${MS.length}</span><b>${m.title}</b><em>${got(m)}/${units(m)}</em></div>`;
+ if(m.pred){h+=`<div class="pred"><p><b>Predict first.</b> ${m.pred.q}</p><div class="opts">${m.pred.o.map((o,j)=>`<button data-pm="${m.id}" data-pj="${j}"${p!=null?' disabled':''} class="${p!=null?(j===m.pred.a?'right':j===p?'wrong':''):''}">${o}</button>`).join('')}</div>${p!=null?`<p class="pfb" tabindex="-1">${p===m.pred.a?'You got it. ':'Not quite. '}${m.pred.e}</p>`:''}</div>`}
+ if(m.obj.length)h+=`<ul class="obj">${m.obj.map(o=>{const d=isDone(m.id,o.id);return`<li class="${d?'done':''}${o.chal?' chal':''}"><i aria-hidden="true"></i><span>${o.t}<span class="sr">${d?' (done)':' (to do)'}</span></span></li>`}).join('')}</ul>`;
+ if(m.pred&&p==null&&m.obj.length)h+=`<p class="lock">Make a guess first, then try it on the figure.</p>`;
+ h+=`<div class="debrief"><p><b>Mission complete.</b> ${m.deb}</p>${i<MS.length-1?`<button data-next="${MS[i+1].id}">Next: ${MS[i+1].title} ↓</button>`:''}</div>`;
+ el.innerHTML=h;el.classList.toggle('done',mDone(m))}
+function hud(){const n=MS.reduce((a,m)=>a+got(m),0);$('#rank').textContent=rankOf(S.xp);$('#xp').textContent=S.xp.toLocaleString()+' XP';$('#hudMini').textContent='· '+S.xp.toLocaleString()+' XP';
+ $('#hudProg').style.width=(100*n/TOTAL)+'%';$('#flown').textContent=S.flown.toLocaleString()+' landings flown';
+ const i=MS.findIndex(m=>!mDone(m)),b=$('#hudNext');
+ if(i<0){b.innerHTML='<small>All nine missions complete</small>See your result';b.dataset.go='done'}
+ else{const m=MS[i],t=m.pred&&S.pred[m.id]==null?'Make your prediction':req(m).find(o=>!isDone(m.id,o.id)).t;b.innerHTML=`<small>Next · Mission ${i+1}: ${m.title}</small>${t}`;b.dataset.go=m.id}}
+function radio(t){const box=$('#radio'),m=document.createElement('div');m.className='msg';m.innerHTML=`<small>Mission Control</small>${t}`;box.appendChild(m);
+ while(box.children.length>3)box.firstChild.remove();sfx('radio');setTimeout(()=>{m.classList.add('out');setTimeout(()=>m.remove(),450)},6500)}
+function after(m){renderBrief(m);
+ const fresh=mDone(m)&&!S.done[m.id+'.*'];if(fresh)S.done[m.id+'.*']=1;
+ hud();save();
+ if(MS.every(mDone)&&!S.shown){S.shown=true;save();setTimeout(()=>{sfx('ship');flyShip(0);flyShip(380,true);setTimeout(showDone,1500)},900)}
+ else if(fresh)setTimeout(()=>celebrate(m),800)}
+/* ---------- mission complete pop-up + spaceship flyby ---------- */
+const SHIP=n=>`<svg viewBox="0 0 170 70" aria-hidden="true"><defs>
+<linearGradient id="hull${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".55" stop-color="#b9c2e0"/><stop offset="1" stop-color="#5d6890"/></linearGradient>
+<linearGradient id="fl${n}" x1="1" x2="0"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe08a"/><stop offset=".65" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ff3d00" stop-opacity="0"/></linearGradient></defs>
+<path class="flame" d="M44 26 L0 35 L44 44 Z" fill="url(#fl${n})"/>
+<path d="M60 20 L38 4 L52 4 L82 20 Z" fill="#ff7a3d"/><path d="M60 50 L38 66 L52 66 L82 50 Z" fill="#e8551b"/>
+<path d="M44 24 Q44 18 54 18 L118 18 Q158 21 168 35 Q158 49 118 52 L54 52 Q44 52 44 46 Z" fill="url(#hull${n})"/>
+<path d="M120 23 Q147 26 155 35 L120 35 Z" fill="#5cc8ff"/><path d="M124 25 Q138 27 144 31 L124 30 Z" fill="#fff" opacity=".7"/>
+<rect x="60" y="33" width="50" height="3" rx="1.5" fill="#ff7a3d"/>
+<circle cx="74" cy="26" r="3.2" fill="#1b2a55" stroke="#5cc8ff" stroke-width="1"/><circle cx="89" cy="26" r="3.2" fill="#1b2a55" stroke="#5cc8ff" stroke-width="1"/><circle cx="104" cy="26" r="3.2" fill="#1b2a55" stroke="#5cc8ff" stroke-width="1"/>
+</svg>`;
+let shipN=0,cgT=0;
+function flyShip(delay=0,low=false){if(reduce)return;setTimeout(()=>{const n=++shipN,W=innerWidth,H=innerHeight,s=document.createElement('div');s.className='ship';s.innerHTML=SHIP(n);document.body.appendChild(s);
+ const y=low?[.82,.55,.25]:[.66,.34,.06],sc=Math.max(.6,Math.min(1.1,W/1100));
+ const a=s.animate([{transform:`translate(-240px,${H*y[0]}px) rotate(-14deg) scale(${sc*.75})`},{transform:`translate(${W*.5-85}px,${H*y[1]}px) rotate(-9deg) scale(${sc*1.1})`},{transform:`translate(${W+80}px,${H*y[2]}px) rotate(-16deg) scale(${sc*.75})`}],{duration:2600,easing:'cubic-bezier(.35,.05,.65,.95)'});
+ let alive=true,k=0;const trail=()=>{if(!alive)return;const r=s.getBoundingClientRect(),p=document.createElement('i');p.className='spark'+(k++%3===0?' b':'');
+  p.style.left=(r.left+r.width*.1)+'px';p.style.top=(r.top+r.height*.62+(Math.random()*8-4))+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),950);setTimeout(trail,30)};trail();
+ a.onfinish=()=>{alive=false;s.remove()}},delay)}
+function celebrate(m){const i=MS.indexOf(m),el=$('#congrats'),nx=MS[i+1],b=$('#cgNext');
+ $('#cgK').textContent=`Mission ${i+1} of ${MS.length}`;$('#cgT').textContent=m.title+' ✓';$('#cgR').textContent=`${rankOf(S.xp)} · ${S.xp.toLocaleString()} XP · ${MS.filter(mDone).length} of ${MS.length} missions done`;
+ b.hidden=!nx;if(nx){b.textContent=`Next: ${nx.title} ↓`;b.dataset.next=nx.id}
+ el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ sfx('ship');flyShip(0);setTimeout(()=>sfx('fanfare'),650);
+ clearTimeout(cgT);cgT=setTimeout(hideCg,6000)}
+function hideCg(){clearTimeout(cgT);$('#congrats').hidden=true}
+function complete(mid,oid,d){if(isDone(mid,oid))return;const m=MS.find(x=>x.id===mid),o=m.obj.find(x=>x.id===oid);
+ S.done[mid+'.'+oid]=1;S.xp+=o.chal?150:100;sfx('chime');radio((typeof o.say==='function'?o.say(d):o.say)+` <b>+${o.chal?150:100} XP</b>`);after(m)}
+const go=id=>document.getElementById(id).scrollIntoView({behavior:reduce?'auto':'smooth'});
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-pm]');
+ if(b){const m=MS.find(x=>x.id===b.dataset.pm),j=+b.dataset.pj;if(S.pred[m.id]!=null)return;S.pred[m.id]=j;const ok=j===m.pred.a;S.xp+=ok?50:10;
+  sfx(ok?'right':'wrong');radio(ok?'Good guess. Try it on the figure to check. <b>+50 XP</b>':'Not what the model says, but try it and see. <b>+10 XP</b>');after(m);
+  document.querySelector(`.brief[data-m="${m.id}"] .pfb`)?.focus({preventScroll:true});return}
+ const n=e.target.closest('[data-next]');if(n)go(n.dataset.next)});
+
+BUS.push((n,d)=>{switch(n){
+ case'draw':if(d.n===10&&d.total===10)complete('sampling','d10');if(d.n===1000)complete('sampling','d1000');break;
+ case'launch':sfx('launch');break;
+ case'land':{sfx('thud');const p=d.p;
+  if(p.gam<=-15.999)complete('one','steep');if(p.kr<=0.801)complete('one','thin');
+  if(p.kr<=0.701){if(Math.abs(d.miss)<2)complete('one','chal');else if(!isDone('one','chal'))radio(`Bonus attempt: you landed ${Math.abs(d.miss).toFixed(1)} km ${d.miss>0?'long. Try a steeper angle or more drag.':'short. Try a shallower angle or less drag.'}`)}
+  break}
+ case'many':if(d.n>=100)complete('many','m100');if(d.n>=1000)complete('many','m1000');break;
+ case'conv':complete('converge','run');break;
+ case'lhsNew':complete('lhs','shuf');break;
+ case'lhs':complete('lhs','race');break;
+ case'guided':complete('guided','fly');if(d.gain===0)complete('guided','zero');break;
+ case'check':if(d.ass<=3)complete('lies','low',d);if(d.ass>=12)complete('lies','true',d);break;
+ case'small':complete('lies','small');break;
+ case'quiz':if(S.quiz[d.i]==null){S.quiz[d.i]=d.right;save()}
+  if([0,1,2].every(k=>S.quiz[k]!=null)){complete('yours','all');if([0,1,2].every(k=>S.quiz[k]))complete('yours','perfect')}break}});
+
+function dust(){const cols=['#c2410c','#f2733a','#1b6e93','#62b8db','#d9a580'];for(let k=0;k<60;k++){const s=document.createElement('i');s.className='dust';
+ s.style.left=Math.random()*100+'vw';s.style.background=cols[k%cols.length];s.style.setProperty('--dx',(Math.random()*200-100)+'px');
+ s.style.animationDuration=(2+Math.random()*2.5)+'s';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}}
+function showDone(){$('#doneRank').textContent=rankOf(S.xp);$('#doneXp').textContent=S.xp.toLocaleString()+' XP';$('#doneFlown').textContent=S.flown.toLocaleString();
+ $('#done').hidden=false;$('#doneClose').focus();sfx('fanfare');if(!reduce)dust()}
+function closeDone(){$('#done').hidden=true}
+/* reset in place: no page reload, no confirm() dialog (both can be blocked) */
+function reset(){closeDone();hideCg();document.querySelectorAll('.ship,.spark,.dust,#radio .msg').forEach(n=>n.remove());
+ window.resetFigures();   // hero and landing map refill just like a fresh page load
+ Object.assign(S,{done:{},pred:{},quiz:{},xp:0,flown:0,shown:false});save();MS.forEach(renderBrief);hud();
+ window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});radio('Progress reset. You\'re back at Mission 1.')}
+
+/* ---------- controls ---------- */
+function setMusic(on){S.music=on;save();const b=$('#musicBtn');b.setAttribute('aria-pressed',on);b.textContent=on?'♪ Music on':'♪ Music off';on?startMusic():stopMusic()}
+function setSfx(on){S.sfx=on;save();const b=$('#sfxBtn');b.setAttribute('aria-pressed',on);b.textContent=on?'Effects on':'Effects off'}
+$('#musicBtn').addEventListener('click',()=>setMusic(!AU.on));
+$('#sfxBtn').addEventListener('click',()=>setSfx(!S.sfx));
+$('#vol').value=S.vol;$('#vol').addEventListener('input',e=>{S.vol=+e.target.value;save();if(AU.master)AU.master.gain.value=S.vol});
+$('#hudMin').addEventListener('click',()=>{const h=$('#hud'),m=h.classList.toggle('min');$('#hudMin').textContent=m?'Show':'Hide';$('#hudMin').setAttribute('aria-expanded',!m)});
+$('#hudNext').addEventListener('click',e=>{const g=e.currentTarget.dataset.go;g==='done'?showDone():go(g)});
+let armT=0;
+$('#resetBtn').addEventListener('click',e=>{const b=e.currentTarget;clearTimeout(armT);
+ if(b.dataset.armed){delete b.dataset.armed;b.textContent='Reset progress';reset()}
+ else{b.dataset.armed='1';b.textContent='Click again to reset';armT=setTimeout(()=>{delete b.dataset.armed;b.textContent='Reset progress'},4000)}});
+$('#doneClose').addEventListener('click',closeDone);$('#doneReset').addEventListener('click',reset);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#done').hidden)closeDone();hideCg()}});
+$('#cgX').addEventListener('click',hideCg);$('#cgNext').addEventListener('click',hideCg);
+$('.cg').addEventListener('pointerenter',()=>clearTimeout(cgT));$('.cg').addEventListener('pointerleave',()=>{cgT=setTimeout(hideCg,2500)});
+$('#startBtn').addEventListener('click',()=>{if(!AU.on)setMusic(true);go('problem');
+ setTimeout(()=>radio(`${S.xp?'Welcome back. ':''}Mission Control here. We need a landing ellipse for Jezero Crater before launch, so start with the first prediction.`),reduce?0:700)});
+document.addEventListener('pointerdown',()=>{if(S.music&&!AU.on)startMusic()},{once:true});
+setSfx(S.sfx);{const b=$('#musicBtn');b.setAttribute('aria-pressed',S.music);b.textContent=S.music?'♪ Music on':'♪ Music off'}
+if(innerWidth<700){$('#hud').classList.add('min');$('#hudMin').textContent='Show';$('#hudMin').setAttribute('aria-expanded','false')}
+MS.forEach(renderBrief);hud();
+}
+</script>
+</body>
+</html>
