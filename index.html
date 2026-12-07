@@ -199,6 +199,9 @@ pre{background:#070a18;border:1px solid rgb(92 200 255/.2);color:#cfe9ff}
 #done .big{font-family:Orbitron,sans-serif;font-size:clamp(28px,6vw,40px);text-shadow:0 0 20px rgb(255 122 61/.5)}
 footer{background:rgb(4 5 14/.6)}
 @media(prefers-reduced-motion:reduce){.orbit{animation:none}}
+#sorter button:disabled{cursor:default;opacity:1}#sorter button:disabled:not(.right):not(.wrong){opacity:.45}
+code{font:14px "JetBrains Mono",monospace;background:rgb(10 13 30/.85);border:1px solid var(--line);padding:1px 6px;border-radius:5px;white-space:nowrap}
+ol.recipe li{margin:8px 0}
 /* ---------- big picture wrap-up ---------- */
 ol.chain{list-style:none;counter-reset:st;padding:0;margin:22px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 ol.chain li{counter-increment:st;position:relative;background:rgb(10 13 30/.78);border:1px solid rgb(92 200 255/.22);border-radius:14px;padding:14px 16px 10px 58px}
@@ -241,11 +244,11 @@ ol.chain p{font-size:15.5px;color:var(--mute);margin:0 0 4px}
 <div class="planet" aria-hidden="true"><span class="orbit"><b></b></span></div>
 <p class="eyebrow">EngPhys 2NM4 · Entry, descent &amp; landing</p>
 <h1>Landing on Mars with Monte Carlo</h1>
-<p class="lede">NASA can't predict exactly where a rover will land, so it simulates the landing thousands of times with slightly different conditions. In this lesson you play the trajectory engineer. Each of the nine missions asks you to guess what will happen before you try it on a live figure. Plan on 15 to 20 minutes.</p>
+<p class="lede">NASA can't predict exactly where a rover will land, so it simulates the landing thousands of times with slightly different conditions. In this lesson you play the trajectory engineer. Each of the ten missions asks you to guess what will happen before you try it on a live figure. Plan on about 20 minutes.</p>
 <div class="row start"><button class="go" id="startBtn">Start the mission ▶</button><span class="note">Music starts too. You can switch it off in the Mission Control panel.</span></div>
 </div></header>
 <nav aria-label="Sections"><div class="scroll">
-<a href="#problem">1 The problem</a><a href="#sampling">2 Sampling</a><a href="#one">3 One landing</a><a href="#many">4 Many landings</a><a href="#converge">5 Convergence</a><a href="#lhs">6 Latin hypercube</a><a href="#guided">7 Onboard guidance</a><a href="#lies">8 Pitfalls</a><a href="#together">Big picture</a><a href="#yours">9 Your turn</a>
+<a href="#problem">1 The problem</a><a href="#sampling">2 Sampling</a><a href="#one">3 One landing</a><a href="#many">4 Many landings</a><a href="#converge">5 Convergence</a><a href="#lhs">6 Latin hypercube</a><a href="#guided">7 Onboard guidance</a><a href="#lies">8 Pitfalls</a><a href="#when">9 When to use</a><a href="#together">Big picture</a><a href="#yours">10 Your turn</a>
 </div></nav>
 <div class="hero" aria-label="Map of simulated landings in a stylized Jezero Crater">
 <canvas id="heroMap"></canvas>
@@ -269,7 +272,7 @@ ol.chain p{font-size:15.5px;color:var(--mute);margin:0 0 4px}
 <section id="sampling" class="band"><div class="wrap two">
 <div>
 <h2>Step 1: random numbers into inputs</h2>
-<p>Computers give <strong>uniform</strong> random numbers between 0 and 1, but our inputs are <strong>Gaussian</strong>. In general, X = F⁻¹(U) converts one into the other. For Gaussians there's a quicker method called <strong>Box–Muller</strong>.</p>
+<p>Computers give <strong>uniform</strong> random numbers between 0 and 1, but our inputs are <strong>Gaussian</strong>. In general, X = F⁻¹(U) converts one into the other, where F is the cumulative distribution function (CDF), the chance of getting a value below x. For Gaussians there's a quicker method called <strong>Box–Muller</strong>.</p>
 <div class="eq">Z = √(−2 ln U₁) · cos(2π U₂)
 input = μ + σ Z</div>
 <div class="brief" data-m="sampling"></div>
@@ -304,7 +307,7 @@ dx/dt = v cos γ · R/r</div>
 <section id="many" class="band"><div class="wrap two">
 <div>
 <h2>Step 3: fly thousands</h2>
-<p>Each dot is one place the capsule could land. Take the <strong>covariance matrix</strong> C of the dots and you have the ellipse. Its eigenvectors give the directions, and each semi axis is 3√λ. About 98.9% of landings fall inside this 3σ ellipse, so it has to fit on safe ground.</p>
+<p>Each dot is one place the capsule could land. The <strong>covariance matrix</strong> C measures how spread out the dots are and whether downrange and crossrange misses tend to move together. Its eigenvectors give the directions, and each semi axis is 3√λ. About 98.9% of landings fall inside this 3σ ellipse, so it has to fit on safe ground.</p>
 <div class="brief" data-m="many"></div>
 </div>
 <div class="lab">
@@ -321,6 +324,7 @@ dx/dt = v cos γ · R/r</div>
 <h2>Step 4: how many is enough?</h2>
 <p>By the central limit theorem, the error in the average shrinks as</p>
 <div class="eq">standard error = σ / √N</div>
+<p>Here σ is the spread of individual landings. For a 95% confidence interval on the mean, use ± 1.96 σ/√N.</p>
 </div>
 <div>
 <p style="margin-top:6px">Why not use a grid? With 10 points per input, eight inputs would need 10⁸ runs. Monte Carlo's error doesn't depend on how many inputs there are, which is why it's the tool used here.</p>
@@ -385,9 +389,26 @@ input = μ + σ Φ⁻¹(uᵢ)</div>
 </div>
 </div></section>
 
+<section id="when" class="band"><div class="wrap two">
+<div>
+<h2>Step 8: when should you use Monte Carlo?</h2>
+<p>Monte Carlo is a good fit when the model is nonlinear, there are many uncertain inputs, and one run is cheap enough to repeat thousands of times. It also helps when you need the whole distribution, like the landing ellipse, and not just an average.</p>
+<p>Sometimes it's the wrong tool. If the model is close to linear and the errors are small, regular error propagation gives the answer in one line:</p>
+<div class="eq">σ_f² ≈ Σ (∂f/∂xᵢ)² σᵢ²</div>
+<p>With only one or two inputs, a grid or numerical integration is more accurate for the same effort. Rare events cause trouble too. Estimating a one in a million probability to within 10% takes about 10⁸ runs, so engineers switch to importance sampling. When a single run takes days, they use a handful of LHS runs or build a faster surrogate model first.</p>
+<p>Spacecraft are only one use. The same method runs particle detector simulations, financial risk models, bridge reliability checks and radiation dose planning for cancer treatment.</p>
+<div class="brief" data-m="when"></div>
+</div>
+<div class="lab">
+<p class="note" style="margin-top:0">For each case, would you pick Monte Carlo or something else?</p>
+<div id="sorter"></div>
+<div class="stats" id="sortStats"></div>
+</div>
+</div></section>
+
 <section id="together" class="band"><div class="wrap">
 <h2>So how does this all come together?</h2>
-<p class="lede" style="margin-top:0">Before launch, the team has to know <strong>where the rover could come down</strong>. The last eight steps were all working toward that. Here they are in order, each with its equation.</p>
+<p class="lede" style="margin-top:0">Before launch, the team has to know <strong>where the rover could come down</strong>. Every step above was working toward that. Here they are in order, each with its equation.</p>
 <ol class="chain">
 <li><a href="#problem"><b>Write the inputs as distributions</b></a>
 <div class="eq">xᵢ ~ N(μᵢ, σᵢ²),   i = 1 … 8</div>
@@ -418,21 +439,25 @@ xᵢ = μᵢ + σᵢ Φ⁻¹(uᵢ)</div>
 <li><a href="#lies"><b>Check the inputs were honest</b></a>
 <div class="eq">P(outside 3σ) = e^(−9/2) ≈ 1.1%</div>
 <p>That 1.1% assumes every σᵢ is right. If one is off, the ellipse is off too, and more samples won't fix it.</p></li>
+<li><a href="#when"><b>Know when it's the right tool</b></a>
+<div class="eq">σ_f² ≈ Σ (∂f/∂xᵢ)² σᵢ²</div>
+<p>If the model is nearly linear with small errors, this one line beats thousands of runs. Monte Carlo pays off when the model is nonlinear, has many inputs and runs fast.</p></li>
 </ol>
 <div class="eq big">E[landing] ≈ (1/N) Σ f(xⱼ)   ±   σ/√N,     xⱼ ~ p(x)</div>
-<p>Read left to right, it says to sample the inputs, run the model, take the average, and report how big the error is. Perseverance's team did this too. Their models were far more detailed than ours, but they were checking the same thing we did: whether the landing ellipse fit inside Jezero Crater.</p>
+<p>Read left to right, it says to sample the inputs, run the model, take the average, and report how big the error is. Perseverance's team did this too. Their models were far more detailed than ours, but they were checking the same thing we did: whether the landing ellipse fit inside Jezero Crater. Swap the lander for a bridge, an investment portfolio or a radiation treatment plan and the steps stay the same.</p>
 </div></section>
 
 <section id="yours" class="band"><div class="wrap two">
 <div>
-<h2>Your turn</h2>
-<p>Most Monte Carlo analyses follow the same five steps.</p>
+<h2>Step 9: run your own Monte Carlo</h2>
+<p>These are the steps for setting one up on any problem. The Python on the right does each of them for the lander.</p>
 <ol class="recipe">
-<li>Write the inputs as distributions.</li>
-<li>Draw a random sample of each.</li>
-<li>Run the model.</li>
-<li>Repeat N times.</li>
-<li>Average, and report σ/√N.</li>
+<li><b>Write each input as a distribution.</b> Use data or measurements to choose μ and σ. In the code, they're the numbers inside the <code>land(...)</code> call.</li>
+<li><b>Fix the random seed.</b> With <code>default_rng(1)</code>, anyone who reruns the code gets the same numbers, which makes your results easy to check.</li>
+<li><b>Write the model as its own function.</b> Here that's <code>land()</code>. Test it on a single case before you sample anything.</li>
+<li><b>Choose N from a short pilot run.</b> Run a few hundred samples to estimate σ, then solve <code>N = (σ/ε)²</code> for the error ε you want. For this lander σ is about 11 km, so getting the mean to within ±0.25 km takes about 2000 landings.</li>
+<li><b>Check that it converged.</b> Plot the running mean like in Step 4. It should settle inside the σ/√N band.</li>
+<li><b>Report the answer with its error.</b> Give the mean ± σ/√N, or ± 1.96 σ/√N for a 95% confidence interval. Add whatever summary the problem needs, like the 3σ ellipse.</li>
 </ol>
 <div class="brief" data-m="yours"></div>
 <div id="quiz"></div>
@@ -719,6 +744,19 @@ const QZ=[
  {q:'Every run converges nicely, but the wind spread you assumed was half the true value. What does that do to the predicted ellipse?',o:['Nothing, it converged','Makes it too small','Makes it too large'],a:1,e:'It comes out too small. Convergence only removes sampling error. If the input spreads are wrong, you get a precise answer that is still wrong, just like in Step 7.'}];
 $('#quiz').innerHTML='<h3>Check yourself</h3>'+QZ.map((q,i)=>`<div class="q" id="q${i}"><p style="margin-bottom:4px">${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><p class="fb">${q.e}</p></div>`).join('');
 $$('[data-q]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.q,j=+b.dataset.o,Q=QZ[i],box=$('#q'+i);box.classList.add('done');b.classList.add(j===Q.a?'right':'wrong');box.querySelectorAll('button')[Q.a].classList.add('right');emit('quiz',{i,right:j===Q.a})}));
+/* ---------- 8b when to use: scenario sorter ---------- */
+const SC=[
+ {t:'The chance a bridge fails, with 12 uncertain loads and strengths and a nonlinear model that runs in one second',a:0,e:'Monte Carlo. Lots of inputs, a nonlinear model, and each run is cheap.'},
+ {t:'The uncertainty in a pendulum\'s period from small errors in its length and in g',a:1,e:'Something else. There are two inputs and the errors are small, so error propagation does it in one line.'},
+ {t:'The value of a stock option that depends on the paths of five related assets',a:0,e:'Monte Carlo. This is one of the most common uses in finance, because the number of dimensions is high.'},
+ {t:'A car crash simulation that takes three days per run, with 20 uncertain inputs',a:1,e:'Something else, at least on its own. Thousands of runs would take decades, so you would use a few LHS runs or a surrogate model.'},
+ {t:'The probability of a failure that happens about once in a million tries',a:1,e:'Something else. Plain Monte Carlo would need around 10⁸ runs for a decent estimate, so importance sampling is used instead.'}];
+const sortAns=SC.map(()=>null);
+function sortRender(){$('#sorter').innerHTML=SC.map((s,i)=>{const p=sortAns[i];return`<div class="q${p!=null?' done':''}"><p style="margin-bottom:4px">${s.t}</p><div class="opts">${['Monte Carlo','Something else'].map((o,j)=>`<button data-sc="${i}" data-so="${j}"${p!=null?' disabled':''} class="${p!=null?(j===s.a?'right':j===p?'wrong':''):''}">${o}</button>`).join('')}</div><p class="fb">${s.e}</p></div>`}).join('');
+ const n=sortAns.filter(x=>x!=null).length,r=sortAns.filter((x,i)=>x===SC[i].a).length;$('#sortStats').innerHTML=n?`<div class="stat g"><b>${r} of ${n}</b>${n===SC.length?'correct':'correct so far'}</div>`:''}
+$('#sorter').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const i=+b.dataset.sc;if(sortAns[i]!=null)return;sortAns[i]=+b.dataset.so;sortRender();
+ if(sortAns.every(x=>x!=null))emit('sort',{right:sortAns.filter((x,k)=>x===SC[k].a).length})});
+sortRender();
 $('#copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#code').textContent);e.target.textContent='Copied'}catch(err){e.target.textContent='Select the code to copy'}setTimeout(()=>e.target.textContent='Copy code',2000)});
 
 /* ---------- full reset: every figure back to how the page loads ---------- */
@@ -733,6 +771,7 @@ window.resetFigures=function(){GEN++;if(anim){cancelAnimationFrame(anim);anim=nu
  gd.u=[];gd.g=[];gd.gain=1;$('#gain').value=1;$('#gainOut').textContent='1.0×';gDraw();
  li.tr=[];li.E=null;li.ells=[];li.out=null;$('#ass').value=3;$('#assOut').textContent='3%';lDraw();
  $$('#quiz .q').forEach(q=>{q.classList.remove('done');q.querySelectorAll('button').forEach(b=>b.classList.remove('right','wrong'))});
+ sortAns.fill(null);sortRender();
  $('#copy').textContent='Copy code'};
 }
 
@@ -841,6 +880,12 @@ const MS=[
        {id:'true',t:'Run it again at 12%',say:d=>`${d.out.toFixed(1)}% outside, which is about right now that the inputs are correct.`},
        {id:'small',t:'Draw eight ellipses with N = 20',say:'Same model, eight different ellipses. Twenty samples isn\'t enough.'}],
   deb:'More samples can\'t fix bad inputs, and σ/√N won\'t warn you about them.'},
+ {id:'when',title:'When to use it',
+  pred:{q:'A model has two inputs, it\'s nearly linear, and the errors are small. Is Monte Carlo the best tool?',o:['Yes','No'],a:1,
+   e:'No. Error propagation gives the same answer in one line, without running anything thousands of times.'},
+  obj:[{id:'sort',t:'Sort all five cases',say:d=>d.right===5?'All five sorted.':`You got ${d.right} of 5 right. Read the explanation under any you missed.`},
+       {id:'sortp',chal:true,t:'Bonus: get all five right',say:'All five right.'}],
+  deb:'Monte Carlo earns its cost when the model is nonlinear, the inputs are many and each run is cheap. If one of those isn\'t true, look for a simpler method first.'},
  {id:'yours',title:'Your turn',pred:null,
   obj:[{id:'all',t:'Answer all three questions',say:'That\'s all three.'},
        {id:'perfect',chal:true,t:'Bonus: get all three right on the first try',say:'All three right on the first try.'}],
@@ -931,7 +976,7 @@ function renderBrief(m){const i=MS.indexOf(m),el=document.querySelector(`.brief[
 function hud(){const n=MS.reduce((a,m)=>a+got(m),0);$('#rank').textContent=rankOf(S.xp);$('#xp').textContent=S.xp.toLocaleString()+' XP';$('#hudMini').textContent='· '+S.xp.toLocaleString()+' XP';
  $('#hudProg').style.width=(100*n/TOTAL)+'%';$('#flown').textContent=S.flown.toLocaleString()+' landings flown';
  const i=MS.findIndex(m=>!mDone(m)),b=$('#hudNext');
- if(i<0){b.innerHTML='<small>All nine missions complete</small>See your result';b.dataset.go='done'}
+ if(i<0){b.innerHTML=`<small>All ${MS.length} missions complete</small>See your result`;b.dataset.go='done'}
  else{const m=MS[i],t=m.pred&&S.pred[m.id]==null?'Make your prediction':req(m).find(o=>!isDone(m.id,o.id)).t;b.innerHTML=`<small>Next · Mission ${i+1}: ${m.title}</small>${t}`;b.dataset.go=m.id}}
 function radio(t){const box=$('#radio'),m=document.createElement('div');m.className='msg';m.innerHTML=`<small>Mission Control</small>${t}`;box.appendChild(m);
  while(box.children.length>3)box.firstChild.remove();sfx('radio');setTimeout(()=>{m.classList.add('out');setTimeout(()=>m.remove(),450)},6500)}
@@ -990,6 +1035,7 @@ BUS.push((n,d)=>{switch(n){
  case'guided':complete('guided','fly');if(d.gain===0)complete('guided','zero');break;
  case'check':if(d.ass<=3)complete('lies','low',d);if(d.ass>=12)complete('lies','true',d);break;
  case'small':complete('lies','small');break;
+ case'sort':complete('when','sort',d);if(d.right===5)complete('when','sortp');break;
  case'quiz':if(S.quiz[d.i]==null){S.quiz[d.i]=d.right;save()}
   if([0,1,2].every(k=>S.quiz[k]!=null)){complete('yours','all');if([0,1,2].every(k=>S.quiz[k]))complete('yours','perfect')}break}});
 
