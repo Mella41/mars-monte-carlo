@@ -201,7 +201,7 @@ footer{background:rgb(4 5 14/.6)}
 @media(prefers-reduced-motion:reduce){.orbit{animation:none}}
 #sorter button:disabled{cursor:default;opacity:1}#sorter button:disabled:not(.right):not(.wrong){opacity:.45}
 code{font:14px "JetBrains Mono",monospace;background:rgb(10 13 30/.85);border:1px solid var(--line);padding:1px 6px;border-radius:5px;white-space:nowrap}
-ol.recipe li{margin:8px 0}
+ol.recipe li,ul.recipe li{margin:8px 0}ul.recipe{padding-left:22px;margin:0 0 14px}ul.recipe code{white-space:normal}
 /* ---------- big picture wrap-up ---------- */
 ol.chain{list-style:none;counter-reset:st;padding:0;margin:22px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 ol.chain li{counter-increment:st;position:relative;background:rgb(10 13 30/.78);border:1px solid rgb(92 200 255/.22);border-radius:14px;padding:14px 16px 10px 58px}
@@ -359,9 +359,8 @@ input = μ + σ Φ⁻¹(uᵢ)</div>
 <section id="guided" class="band"><div class="wrap two">
 <div>
 <h2>Step 6: can the lander do this itself?</h2>
-<p>Not really. Monte Carlo runs on the ground, years before launch. What the lander does have is <strong>guidance</strong>, which compares the lander with a stored reference path and tilts its lift to correct.</p>
-<div class="eq">cos σ = cos σ_ref − K₁ Δx − K₂ Δḣ</div>
-<p>Engineers tune those gains with Monte Carlo before the mission flies.</p>
+<p>Not really. Monte Carlo runs on the ground, years before launch. During entry the lander uses <strong>guidance</strong> instead, tilting its lift to steer back toward a planned path.</p>
+<p>How hard it corrects is set by a gain. Engineers choose that gain by running a Monte Carlo batch for each option and keeping the one with the smallest ellipse.</p>
 <div class="brief" data-m="guided"></div>
 </div>
 <div class="lab">
@@ -392,11 +391,14 @@ input = μ + σ Φ⁻¹(uᵢ)</div>
 <section id="when" class="band"><div class="wrap two">
 <div>
 <h2>Step 8: when should you use Monte Carlo?</h2>
-<p>Monte Carlo is a good fit when the model is nonlinear, there are many uncertain inputs, and one run is cheap enough to repeat thousands of times. It also helps when you need the whole distribution, like the landing ellipse, and not just an average.</p>
-<p>Sometimes it's the wrong tool. If the model is close to linear and the errors are small, regular error propagation gives the answer in one line:</p>
-<div class="eq">σ_f² ≈ Σ (∂f/∂xᵢ)² σᵢ²</div>
-<p>With only one or two inputs, a grid or numerical integration is more accurate for the same effort. Rare events cause trouble too. Estimating a one in a million probability to within 10% takes about 10⁸ runs, so engineers switch to importance sampling. When a single run takes days, they use a handful of LHS runs or build a faster surrogate model first.</p>
-<p>Spacecraft are only one use. The same method runs particle detector simulations, financial risk models, bridge reliability checks and radiation dose planning for cancer treatment.</p>
+<p>Monte Carlo is worth it when the model is nonlinear, has many uncertain inputs, and runs fast enough to repeat thousands of times. It's also the easiest way to get a whole distribution, like the landing ellipse.</p>
+<p>Pick something else when:</p>
+<ul class="recipe">
+<li><b>The model is nearly linear and the errors are small.</b> Error propagation gives the answer in one line.<div class="eq" style="margin:6px 0 0">σ_f² ≈ Σ (∂f/∂xᵢ)² σᵢ²</div></li>
+<li><b>There are only one or two inputs.</b> A grid is more accurate for the same effort.</li>
+<li><b>The event is rare.</b> A one in a million probability needs about 10⁸ runs, so use importance sampling.</li>
+<li><b>One run takes days.</b> Use a few LHS runs or build a faster surrogate model.</li>
+</ul>
 <div class="brief" data-m="when"></div>
 </div>
 <div class="lab">
@@ -412,7 +414,7 @@ input = μ + σ Φ⁻¹(uᵢ)</div>
 <ol class="chain">
 <li><a href="#problem"><b>Write the inputs as distributions</b></a>
 <div class="eq">xᵢ ~ N(μᵢ, σᵢ²),   i = 1 … 8</div>
-<p>Each input gets a best guess μ and a spread σ. Put all eight together and the landing becomes an integral nobody can solve by hand, because the physics is nonlinear.</p></li>
+<p>Each input gets a best guess μ and a spread σ. Together they make an integral too nonlinear to solve by hand.</p></li>
 <li><a href="#sampling"><b>Draw random samples</b></a>
 <div class="eq">Z = √(−2 ln U₁) · cos(2π U₂)
 xᵢ = μᵢ + σᵢ Z</div>
@@ -420,31 +422,31 @@ xᵢ = μᵢ + σᵢ Z</div>
 <li><a href="#one"><b>Fly each sample through the physics</b></a>
 <div class="eq">D = ρ₀ k e^(−h/H) v² / (2β)
 dv/dt = −D − g sin γ</div>
-<p>RK4 steps the capsule forward until the parachute opens, and then the wind carries it the rest of the way down. Each run gives one landing point.</p></li>
+<p>Each run turns one set of inputs into one landing point.</p></li>
 <li><a href="#many"><b>Repeat, and summarize the cloud</b></a>
 <div class="eq">m = (1/N) Σ xⱼ
 C = 1/(N−1) Σ (xⱼ − m)(xⱼ − m)ᵀ
 semi axes = 3√λ</div>
-<p>The mean m is where you expect to land. The covariance C describes the spread around it, and its eigenvalues λ set the size of the 3σ ellipse that has to fit on safe ground.</p></li>
+<p>The mean m is where you expect to land, and the eigenvalues of C size the 3σ ellipse that has to fit on safe ground.</p></li>
 <li><a href="#converge"><b>Know how far to trust it</b></a>
 <div class="eq">standard error = σ / √N</div>
-<p>The error bar shrinks with √N. It doesn't care how many inputs there are, so eight cost about the same as one.</p></li>
+<p>The error bar shrinks with √N, no matter how many inputs there are. Report the mean ± 1.96 σ/√N for 95% confidence.</p></li>
 <li><a href="#lhs"><b>Sample smarter</b></a>
 <div class="eq">uᵢ = (πᵢ + rand) / N
 xᵢ = μᵢ + σᵢ Φ⁻¹(uᵢ)</div>
 <p>Latin hypercube spreads the samples evenly through each input. You get the same accuracy with far fewer flights.</p></li>
-<li><a href="#guided"><b>Shrink the ellipse in flight</b></a>
-<div class="eq">cos σ = cos σ_ref − K₁ Δx − K₂ Δḣ</div>
-<p>During entry, the lander compares itself to a stored path and tilts its lift to correct. Engineers pick the gains K₁ and K₂ by running Monte Carlo on the ground.</p></li>
+<li><a href="#guided"><b>Use it to choose a design</b></a>
+<div class="eq">best gain = the K with the smallest ellipse</div>
+<p>Run one Monte Carlo batch per candidate gain and compare. Here the method picks a design instead of just predicting an outcome.</p></li>
 <li><a href="#lies"><b>Check the inputs were honest</b></a>
 <div class="eq">P(outside 3σ) = e^(−9/2) ≈ 1.1%</div>
 <p>That 1.1% assumes every σᵢ is right. If one is off, the ellipse is off too, and more samples won't fix it.</p></li>
 <li><a href="#when"><b>Know when it's the right tool</b></a>
 <div class="eq">σ_f² ≈ Σ (∂f/∂xᵢ)² σᵢ²</div>
-<p>If the model is nearly linear with small errors, this one line beats thousands of runs. Monte Carlo pays off when the model is nonlinear, has many inputs and runs fast.</p></li>
+<p>For a nearly linear model with small errors, this one line beats thousands of runs.</p></li>
 </ol>
 <div class="eq big">E[landing] ≈ (1/N) Σ f(xⱼ)   ±   σ/√N,     xⱼ ~ p(x)</div>
-<p>Read left to right, it says to sample the inputs, run the model, take the average, and report how big the error is. Perseverance's team did this too. Their models were far more detailed than ours, but they were checking the same thing we did: whether the landing ellipse fit inside Jezero Crater. Swap the lander for a bridge, an investment portfolio or a radiation treatment plan and the steps stay the same.</p>
+<p>Read left to right, it says to sample the inputs, run the model, average the results and report the error. Perseverance's team checked their landing ellipse against Jezero Crater the same way, with far more detailed models. The same steps run particle detector simulations, financial risk models, bridge safety checks and radiation therapy plans.</p>
 </div></section>
 
 <section id="yours" class="band"><div class="wrap two">
